@@ -1,0 +1,13 @@
+# Fichiers de verrouillage Office / Power BI
+~$*
+*.tmp
+
+# Fichiers auxiliaires LaTeX
+*.aux
+*.log
+*.out
+*.toc
+*.synctex.gz
+*.fls
+*.fdb_latexmk
+*.xdv

@@ -1,0 +1,770 @@
+% !TEX program = xelatex
+% Compiler: XeLaTeX (in Overleaf: Menu > Compiler > XeLaTeX)
+\documentclass[12pt, a4paper]{article}
+
+% ── Packages ──────────────────────────────────────────────────────────────────
+\usepackage{fontspec}  % XeLaTeX font support
+\setmainfont{Latin Modern Roman}
+\setmonofont{Latin Modern Mono}
+\usepackage[french]{babel}
+\usepackage[a4paper, margin=2.5cm]{geometry}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{hyperref}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{parskip}
+\usepackage{microtype}
+\usepackage{enumitem}
+\usepackage{tocloft}
+\usepackage{mdframed}
+\usepackage{caption}
+\usepackage{tabularx}
+\setlength{\emergencystretch}{3em}  % évite les débordements dus aux longs chemins
+
+% ── Colors ────────────────────────────────────────────────────────────────────
+\definecolor{airflowBlue}{RGB}{0, 114, 178}
+\definecolor{lightGray}{RGB}{245, 245, 245}
+\definecolor{codeGray}{RGB}{40, 44, 52}
+\definecolor{commentGreen}{RGB}{106, 153, 85}
+\definecolor{stringOrange}{RGB}{206, 145, 120}
+\definecolor{keywordBlue}{RGB}{86, 156, 214}
+
+% ── Hyperref setup ────────────────────────────────────────────────────────────
+\hypersetup{
+    colorlinks=true,
+    linkcolor=airflowBlue,
+    urlcolor=airflowBlue,
+    citecolor=airflowBlue,
+    pdftitle={Rapport du projet BI - Analyse des ventes avec Power BI},
+    pdfauthor={Khalil Hamimid},
+}
+
+% ── Section title styling ─────────────────────────────────────────────────────
+\titleformat{\section}
+  {\Large\bfseries\color{airflowBlue}}
+  {\Roman{section}.}{0.5em}{}[\titlerule]
+
+\titleformat{\subsection}
+  {\large\bfseries\color{airflowBlue!80!black}}
+  {\arabic{section}.\arabic{subsection}}{0.5em}{}
+
+\titlespacing*{\section}{0pt}{1.5ex plus .5ex minus .2ex}{1ex}
+\titlespacing*{\subsection}{0pt}{1ex plus .3ex minus .1ex}{0.5ex}
+
+% ── Header / Footer ───────────────────────────────────────────────────────────
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\textcolor{airflowBlue}{\textbf{Projet BI – Analyse des ventes avec Power BI}}}
+\fancyhead[R]{\small\textcolor{gray}{Khalil Hamimid – ID3}}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0pt}
+
+% ── Code listing style ────────────────────────────────────────────────────────
+\lstdefinestyle{bashstyle}{
+    backgroundcolor=\color{codeGray},
+    basicstyle=\ttfamily\small\color{white},
+    keywordstyle=\color{keywordBlue}\bfseries,
+    commentstyle=\color{commentGreen},
+    stringstyle=\color{stringOrange},
+    breaklines=true,
+    breakatwhitespace=false,
+    frame=single,
+    rulecolor=\color{airflowBlue},
+    framesep=4pt,
+    xleftmargin=8pt,
+    xrightmargin=8pt,
+    showstringspaces=false,
+    captionpos=b,
+    literate={é}{{\'e}}1 {è}{{\`e}}1 {à}{{\`a}}1 {ç}{{\c{c}}}1 {ê}{{\^e}}1
+             {É}{{\'E}}1 {«}{{\guillemotleft}}1 {»}{{\guillemotright}}1,
+}
+
+% Style pour le langage M de Power Query (même rendu que le style Python)
+\lstdefinestyle{mstyle}{
+    backgroundcolor=\color{lightGray},
+    basicstyle=\ttfamily\footnotesize\color{black},
+    keywordstyle=\color{airflowBlue}\bfseries,
+    commentstyle=\color{commentGreen},
+    stringstyle=\color{stringOrange},
+    morekeywords={let,in,each,if,then,else,null,and,or,not,type,as},
+    morecomment=[l]{//},
+    morestring=[b]",
+    breaklines=true,
+    frame=single,
+    rulecolor=\color{airflowBlue!50},
+    framesep=4pt,
+    xleftmargin=8pt,
+    xrightmargin=8pt,
+    showstringspaces=false,
+    captionpos=b,
+    literate={é}{{\'e}}1 {è}{{\`e}}1 {à}{{\`a}}1 {ç}{{\c{c}}}1 {ê}{{\^e}}1
+             {ô}{{\^o}}1 {É}{{\'E}}1 {«}{{\guillemotleft}}1 {»}{{\guillemotright}}1,
+}
+
+% ── TOC styling ───────────────────────────────────────────────────────────────
+\renewcommand{\cftsecfont}{\bfseries\color{airflowBlue}}
+\renewcommand{\cftsecpagefont}{\bfseries\color{airflowBlue}}
+\renewcommand{\cftsubsecfont}{\color{black}}
+\setlength{\cftbeforesecskip}{4pt}
+
+% ── Caption style ─────────────────────────────────────────────────────────────
+\captionsetup{font=small, labelfont={bf,color=airflowBlue}, textfont=it}
+
+% ── Encadré "Note" réutilisable ───────────────────────────────────────────────
+\newmdenv[
+    backgroundcolor=airflowBlue!6,
+    linecolor=airflowBlue,
+    linewidth=0.8pt,
+    roundcorner=4pt,
+    innertopmargin=8pt,
+    innerbottommargin=8pt,
+]{notebox}
+
+% ══════════════════════════════════════════════════════════════════════════════
+\begin{document}
+
+% ── Title Page ────────────────────────────────────────────────────────────────
+\begin{titlepage}
+    \centering
+
+    % Logos
+    \begin{minipage}{0.28\textwidth}
+    \centering
+    \includegraphics[height=2.8cm]{image1.png}
+  \end{minipage}
+  \hfill
+  \begin{minipage}{0.35\textwidth}
+    \centering
+    {\large\bfseries\color{black} Université Abdelmalek Essaâdi}\\[4pt]
+    {\small\color{black} École Nationale des Sciences\\Appliquées d'Al Hoceima}
+  \end{minipage}
+  \hfill
+  \begin{minipage}{0.28\textwidth}
+    \centering
+    \includegraphics[height=2.8cm]{image2.png}
+  \end{minipage}
+
+  \vspace{0.4cm}
+  \textcolor{airflowBlue}{\rule{\linewidth}{1.5pt}}
+
+    \vspace{3cm}
+
+    {\Huge\bfseries\color{airflowBlue} Rapport du projet BI}\\[0.4cm]
+    {\LARGE\bfseries Business Intelligence avec Power BI}\\[0.3cm]
+    {\large Analyse des ventes de l'entreprise (données \texttt{X\_Sales.xlsx})}
+
+    \vspace{1cm}
+    \textcolor{airflowBlue}{\rule{0.6\linewidth}{0.8pt}}
+
+    \vspace{4.5cm}
+
+    \begin{tabular}{r l}
+        \textbf{Réalisé par :} & Khalil Hamimid \\[4pt]
+        % Ajoutez ici les autres membres du groupe :
+        % & Prénom Nom \\[4pt]
+        \textbf{Niveau :}      & ID3     \\[4pt]
+        \textbf{Encadré par :} & Pr. \ldots \\[4pt]
+    \end{tabular}
+
+    \vfill
+    \textcolor{airflowBlue}{\rule{\linewidth}{1.5pt}}
+    {\small\textcolor{gray}{Année Universitaire 2026--2027}}
+\end{titlepage}
+
+
+% ── Table of Contents ─────────────────────────────────────────────────────────
+\tableofcontents
+\newpage
+% ══════════════════════════════════════════════════════════════════════════════
+\section*{Introduction}
+\addcontentsline{toc}{section}{Introduction}
+
+Ce projet consiste à réaliser une solution de \textbf{Business Intelligence} complète avec
+\textbf{Power BI Desktop}, à partir des données de ventes d'une entreprise qui vend des vélos,
+des accessoires et des vêtements. Les ventes passent par deux canaux : \textbf{Internet}
+(clients particuliers) et \textbf{Reseller} (revendeurs).
+
+Les données sont fournies dans le fichier \texttt{X\_Sales.xlsx}, qui contient sept tables
+Excel : \texttt{Sales}, \texttt{SalesOrder}, \texttt{Product}, \texttt{Customer},
+\texttt{Reseller}, \texttt{SalesTerritory} et \texttt{Date}. La table des ventes compte
+\textbf{121\,253 lignes} (31\,455 commandes) pour un chiffre d'affaires total de
+\textbf{109\,809\,274,20~\$}. Le calendrier est \textbf{fiscal} : une année fiscale va du
+1\textsuperscript{er} juillet au 30 juin (de FY2018 à FY2021).
+
+Le projet suit les étapes classiques d'un projet BI. Chaque chapitre de ce rapport
+correspond à une partie du projet :
+
+\begin{itemize}[leftmargin=*]
+    \item \textbf{Partie I} : préparation et contrôle de la qualité des données avec
+    Power Query (ETL) ;
+    \item \textbf{Partie II} : modélisation en étoile ;
+    \item \textbf{Partie III} : mesures DAX ;
+    \item \textbf{Parties IV à VIII} : analyses commerciale, produits, géographique,
+    clients et logistique ;
+    \item \textbf{Partie IX} : tableaux de bord.
+\end{itemize}
+
+% ══════════════════════════════════════════════════════════════════════════════
+\section{Préparation des données avec Power Query (ETL)}
+
+L'objectif de cette partie est d'importer les données, de comprendre leur structure, puis de
+vérifier et corriger leur qualité avant de construire le modèle.
+
+\begin{notebox}
+\textbf{Principe suivi :} aucune ligne de vente n'est supprimée. Chaque ligne porte du
+chiffre d'affaires réel : en supprimer fausserait les totaux. Les vérifications sont faites
+dans des \textbf{requêtes de contrôle} séparées (créées avec \textbf{Reference}), qui ne
+sont pas chargées dans le modèle.
+\end{notebox}
+
+% ──────────────────────────────────────────────────────────────────────────────
+\subsection{Q1 – Importation des sept tables}
+
+Les données ont été importées avec \textbf{Home $\rightarrow$ Get data $\rightarrow$ Excel
+workbook}, en sélectionnant le fichier \texttt{X\_Sales.xlsx}. Dans le navigateur, on a coché
+les sept \textbf{tables} Excel (icône de tableau bleu) et non les feuilles, puis cliqué sur
+\textbf{Transform Data} pour ouvrir l'éditeur Power Query.
+
+Les requêtes ont ensuite été renommées : \texttt{Fact\_Sales}, \texttt{Dim\_SalesOrder},
+\texttt{Dim\_Product}, \texttt{Dim\_Customer}, \texttt{Dim\_Reseller},
+\texttt{Dim\_SalesTerritory} et \texttt{Dim\_Date}.
+
+Power Query génère pour chaque table les deux premières étapes suivantes (exemple de la
+table des ventes) :
+
+\begin{lstlisting}[style=mstyle]
+Source = Excel.Workbook(File.Contents("C:\Users\HP ZBOOK\Desktop\Projects\BI\X_Sales.xlsx"), null, true),
+Sales_Table = Source{[Item="Sales",Kind="Table"]}[Data]
+\end{lstlisting}
+
+\textbf{Pourquoi ces choix ?}
+\begin{itemize}[leftmargin=*]
+    \item Une \emph{table} Excel a des limites et des en-têtes fixes : on évite les lignes
+    vides ou les cellules parasites qu'une feuille peut contenir.
+    \item Les préfixes \texttt{Fact\_} et \texttt{Dim\_} annoncent dès maintenant le rôle de
+    chaque table dans le modèle en étoile de la Partie II.
+\end{itemize}
+
+% ──────────────────────────────────────────────────────────────────────────────
+\subsection{Q2 – Rôle, structure et granularité des tables}
+
+La \textbf{granularité} d'une table indique ce que représente une ligne. Le tableau
+suivant résume le rôle de chaque table.
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabularx}{\textwidth}{>{\raggedright}p{3.1cm} X X r}
+\toprule
+\textbf{Table} & \textbf{Rôle} & \textbf{Une ligne =} & \textbf{Lignes} \\
+\midrule
+\texttt{Fact\_Sales} & Table de faits (quantités, prix, coûts, montants) & une ligne de commande & 121\,253 \\
+\texttt{Dim\_SalesOrder} & N° de commande et canal (Internet / Reseller) & une ligne de commande (relation 1-1 avec les faits) & 121\,253 \\
+\texttt{Dim\_Product} & Produit & une \textbf{version} de produit & 397 \\
+\texttt{Dim\_Customer} & Client du canal Internet & un client & 18\,485 \\
+\texttt{Dim\_Reseller} & Revendeur du canal Reseller & un revendeur & 702 \\
+\texttt{Dim\_SalesTerritory} & Territoire commercial & une région de vente & 11 \\
+\texttt{Dim\_Date} & Calendrier fiscal (juillet $\rightarrow$ juin) & un jour, du 01/07/2017 au 30/06/2021 & 1\,461 \\
+\bottomrule
+\end{tabularx}
+\caption{Rôle et granularité des sept tables}
+\end{table}
+
+Quelques remarques importantes :
+\begin{itemize}[leftmargin=*]
+    \item Les 121\,253 lignes de \texttt{Dim\_SalesOrder} correspondent à \textbf{31\,455
+    commandes} : une commande contient plusieurs lignes.
+    \item \texttt{Dim\_Product} contient 397 clés pour seulement \textbf{295 produits}
+    (SKU). Un produit reçoit une nouvelle clé à chaque changement de prix : c'est une
+    dimension à historique (\emph{SCD type 2}). Pour un classement des produits, il faudra
+    donc grouper par nom ou par SKU, et non par clé.
+    \item \texttt{Dim\_Customer} et \texttt{Dim\_Reseller} contiennent chacune une ligne
+    \texttt{[Not Applicable]} (clé $-1$). Elle sert aux ventes de l'autre canal : une vente
+    Internet n'a pas de revendeur, et une vente Reseller n'a pas de client Internet.
+\end{itemize}
+
+% ──────────────────────────────────────────────────────────────────────────────
+\subsection{Q3 – Dictionnaire des données}
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabularx}{\textwidth}{>{\raggedright}p{3.1cm} X}
+\toprule
+\textbf{Table} & \textbf{Attributs (type) – signification} \\
+\midrule
+\texttt{Fact\_Sales} &
+\texttt{SalesOrderLineKey} (entier) : clé primaire.
+\texttt{ResellerKey}, \texttt{CustomerKey}, \texttt{ProductKey}, \texttt{SalesTerritoryKey}
+(entiers) : clés étrangères vers les dimensions.
+\texttt{OrderDateKey}, \texttt{DueDateKey}, \texttt{ShipDateKey} (entiers au format
+AAAAMMJJ) : dates de commande, d'échéance et d'expédition.
+\texttt{Order Quantity} (entier) : quantité.
+\texttt{Unit Price} (montant) : prix unitaire.
+\texttt{Extended Amount} (montant) : quantité $\times$ prix, avant remise.
+\texttt{Unit Price Discount Pct} (pourcentage) : taux de remise.
+\texttt{Product Standard Cost} (montant) : coût d'une unité.
+\texttt{Total Product Cost} (montant) : quantité $\times$ coût.
+\texttt{Sales Amount} (montant) : chiffre d'affaires réellement facturé. \\
+\midrule
+\texttt{Dim\_SalesOrder} &
+\texttt{Channel} (texte) : Internet ou Reseller.
+\texttt{SalesOrderLineKey} (entier) : clé.
+\texttt{Sales Order} (texte) : n° de commande (ex. SO43659).
+\texttt{Sales Order Line} (texte) : libellé de la ligne (ex. SO43659 - 1). \\
+\midrule
+\texttt{Dim\_Product} &
+\texttt{ProductKey} (entier) : clé. \texttt{SKU} (texte) : référence produit.
+\texttt{Product} (texte) : nom. \texttt{Standard Cost} et \texttt{List Price} (montants) :
+coût standard et prix catalogue. \texttt{Color}, \texttt{Model}, \texttt{Subcategory},
+\texttt{Category} (textes) : couleur, modèle, sous-catégorie et catégorie. \\
+\midrule
+\texttt{Dim\_Customer} &
+\texttt{CustomerKey} (entier) : clé. \texttt{Customer ID} (texte) : identifiant métier.
+\texttt{Customer} (texte) : nom. \texttt{City}, \texttt{State-Province},
+\texttt{Country-Region}, \texttt{Postal Code} (textes) : adresse. \\
+\midrule
+\texttt{Dim\_Reseller} &
+Mêmes attributs que \texttt{Dim\_Customer} (\texttt{ResellerKey}, \texttt{Reseller ID},
+\texttt{Reseller}, adresse), plus \texttt{Business Type} (texte) : Value Added Reseller,
+Specialty Bike Shop ou Warehouse. \\
+\midrule
+\texttt{Dim\_SalesTerritory} &
+\texttt{SalesTerritoryKey} (entier) : clé. \texttt{Region}, \texttt{Country},
+\texttt{Group} (textes) : région, pays et groupe (North America, Europe, Pacific,
+Corporate HQ). \\
+\midrule
+\texttt{Dim\_Date} &
+\texttt{DateKey} (entier AAAAMMJJ) : clé. \texttt{Date} (date) : jour.
+\texttt{Fiscal Year} (texte) : année fiscale (FY2018 à FY2021). \texttt{Fiscal Quarter}
+(texte) : trimestre fiscal. \texttt{Month} : mois. \texttt{Full Date} : date complète.
+\texttt{MonthKey} (entier AAAAMM) : clé du mois. \\
+\bottomrule
+\end{tabularx}
+\caption{Dictionnaire des données}
+\end{table}
+
+% ──────────────────────────────────────────────────────────────────────────────
+\subsection{Q4 – Profilage de la qualité des données}
+
+Le profilage a été activé dans l'onglet \textbf{View} en cochant \textbf{Column quality},
+\textbf{Column distribution} et \textbf{Column profile}. Dans la barre d'état, en bas de
+l'éditeur, l'option \og Column profiling based on top 1000 rows \fg{} a été remplacée par
+\textbf{Column profiling based on entire data set}.
+
+\begin{notebox}
+\textbf{Pourquoi analyser tout le jeu de données ?} Par défaut, Power Query ne calcule les
+statistiques que sur les 1\,000 premières lignes. Pour une table de 121\,253 lignes, un
+problème situé plus loin (par exemple des dates d'expédition vides en fin de période)
+resterait invisible.
+\end{notebox}
+
+Pour chaque colonne, on lit trois informations : le pourcentage de valeurs
+\textbf{valides}, en \textbf{erreur} et \textbf{vides} (Column quality), le nombre de
+valeurs \textbf{distinctes} et \textbf{uniques} (Column distribution), et les statistiques
+détaillées de la colonne sélectionnée (Column profile).
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.95\textwidth]{Screenshot_212.png}
+    \caption{Profil de \texttt{Fact\_Sales} : la clé \texttt{SalesOrderLineKey} a 121\,253
+    valeurs distinctes et uniques}
+\end{figure}
+
+Dans \texttt{Fact\_Sales}, toutes les colonnes sont valides à 100\,\%, sans erreur.
+\texttt{SalesOrderLineKey} compte 121\,253 valeurs distinctes pour 121\,253 lignes : la clé
+est unique. \texttt{ResellerKey} et \texttt{CustomerKey} contiennent la valeur $-1$
+(ventes de l'autre canal). La seule colonne qui contient des vides est
+\texttt{ShipDateKey}, avec \textbf{2\,113 lignes} sans date d'expédition. Enfin,
+\texttt{Unit Price Discount Pct} n'a qu'une seule valeur : 0.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.95\textwidth]{Screenshot_213.png}
+    \caption{Profil de \texttt{Dim\_SalesOrder} : deux canaux et 31\,455 commandes}
+\end{figure}
+
+\texttt{Channel} ne prend que deux valeurs, Internet et Reseller, réparties à peu près à
+égalité. \texttt{Sales Order} compte 31\,455 valeurs distinctes : c'est le nombre de
+commandes.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.95\textwidth]{Screenshot_214.png}
+    \caption{Profil de \texttt{Dim\_Product} : 397 clés pour 295 SKU}
+\end{figure}
+
+\texttt{ProductKey} a 397 valeurs uniques, mais \texttt{SKU} et \texttt{Product} n'en ont que
+295 : plusieurs clés désignent le même produit à des prix différents (historique).
+\texttt{Color} ne compte que 10 valeurs, dont la valeur \texttt{NA} (traitée en Q6).
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.95\textwidth]{Screenshot_215.png}
+    \caption{Profil de \texttt{Dim\_Customer} : 18\,485 clients et la ligne
+    \texttt{[Not Applicable]}}
+\end{figure}
+
+\texttt{CustomerKey} et \texttt{Customer ID} sont uniques (18\,485 valeurs). La première
+ligne, de clé $-1$, est la ligne \texttt{[Not Applicable]}. La colonne \texttt{Customer}
+n'a que 18\,401 valeurs distinctes : certains clients portent le même nom (homonymes,
+étudiés en Q7).
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.95\textwidth]{Screenshot_216.png}
+    \caption{Profil de \texttt{Dim\_SalesTerritory} : 11 régions dans 4 groupes}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.95\textwidth]{Screenshot_217.png}
+    \caption{Profil de \texttt{Dim\_Reseller} : 702 revendeurs, dont la ligne
+    \texttt{[Not Applicable]}}
+\end{figure}
+
+\texttt{ResellerKey} et \texttt{Reseller ID} sont uniques (702 valeurs), alors que le nom
+\texttt{Reseller} n'a que 700 valeurs distinctes (deux homonymes).
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.95\textwidth]{Screenshot_218.png}
+    \caption{Profil de \texttt{Dim\_Date} : 1\,461 jours du 01/07/2017 au 30/06/2021}
+\end{figure}
+
+\texttt{Dim\_Date} contient 1\,461 jours consécutifs (quatre années fiscales complètes), sans
+trou ni doublon.
+
+\textbf{Bilan du profilage :} aucune colonne ne contient d'erreur, toutes les clés
+primaires sont uniques, et la seule colonne avec des valeurs vides est
+\texttt{ShipDateKey}.
+
+% ──────────────────────────────────────────────────────────────────────────────
+\subsection{Q5 – Vérification et correction des types}
+
+À l'import, Power Query ajoute une étape automatique \emph{Changed Type} qui devine les
+types. Dans les sept tables, cette étape a été remplacée par une seule étape vérifiée,
+nommée \textbf{\og Typage des colonnes \fg{}}. Exemple pour \texttt{Fact\_Sales} :
+
+\begin{lstlisting}[style=mstyle]
+#"Typage des colonnes" = Table.TransformColumnTypes(Sales_Table,{
+    {"SalesOrderLineKey", Int64.Type}, {"ResellerKey", Int64.Type},
+    {"CustomerKey", Int64.Type}, {"ProductKey", Int64.Type},
+    {"OrderDateKey", Int64.Type}, {"DueDateKey", Int64.Type},
+    {"ShipDateKey", Int64.Type}, {"SalesTerritoryKey", Int64.Type},
+    {"Order Quantity", Int64.Type},
+    {"Unit Price", Currency.Type}, {"Extended Amount", Currency.Type},
+    {"Unit Price Discount Pct", Percentage.Type},
+    {"Product Standard Cost", Currency.Type}, {"Total Product Cost", Currency.Type},
+    {"Sales Amount", Currency.Type}})
+\end{lstlisting}
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabularx}{\textwidth}{>{\raggedright}p{4.2cm} >{\raggedright}p{2.6cm} X}
+\toprule
+\textbf{Colonnes} & \textbf{Type choisi} & \textbf{Pourquoi} \\
+\midrule
+Toutes les clés, \texttt{Order Quantity}, \texttt{MonthKey} & Whole Number &
+Ce sont des nombres entiers. Les clés doivent avoir le même type des deux côtés pour créer
+les relations de la Partie II. \\
+Prix, coûts et montants & Fixed decimal number &
+Supprime les décimales parasites d'Excel (868,6342 au lieu de 868,634199\ldots) et
+convient aux montants monétaires. \\
+\texttt{Unit Price Discount Pct} & Percentage & C'est un taux. \\
+\texttt{Dim\_Date[Date]} & Date &
+Indispensable pour l'intelligence temporelle (année N-1, cumul annuel). \\
+\texttt{Postal Code} & Text &
+Les codes postaux canadiens contiennent des lettres (ex. \og V3A 4R2 \fg{}) : en type
+nombre, ils deviendraient des erreurs. \\
+Noms, villes, catégories, \texttt{Fiscal Year} & Text & Ce sont des libellés. \\
+\bottomrule
+\end{tabularx}
+\caption{Types retenus et justification}
+\end{table}
+
+% ──────────────────────────────────────────────────────────────────────────────
+\subsection{Q6 – Valeurs manquantes, non applicables et erreurs}
+
+Le profilage (Q4) a permis de repérer les cas suivants. Pour chacun, on distingue une
+valeur \textbf{manquante} (qui devrait exister) d'une valeur \textbf{non applicable} (qui ne
+peut pas exister dans ce cas).
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabularx}{\textwidth}{>{\raggedright}p{4.3cm} X X}
+\toprule
+\textbf{Constat} & \textbf{Nature} & \textbf{Traitement} \\
+\midrule
+\texttt{CustomerKey = -1} (60\,855 lignes) et \texttt{ResellerKey = -1} (60\,398 lignes) &
+Non applicable : une vente Reseller n'a pas de client Internet, et inversement. &
+Conservé. La ligne \texttt{[Not Applicable]} des dimensions sert de membre inconnu. \\
+\texttt{ShipDateKey} vide (2\,113 lignes) &
+Manquant mais explicable : commandes pas encore expédiées (voir Q9). &
+Conservé, avec une colonne \texttt{Shipping Status} (Expédiée / Non expédiée). \\
+Erreurs & Aucune dans aucune table. & — \\
+\texttt{Color = "NA"} (56 produits) &
+Non applicable : pièce sans couleur. &
+Remplacé par \og Not Applicable \fg{}. \\
+Territoire \og Corporate HQ \fg{} & Jamais utilisé dans les ventes. & Conservé et signalé. \\
+\bottomrule
+\end{tabularx}
+\caption{Valeurs manquantes et non applicables}
+\end{table}
+
+Le remplacement de la couleur se fait par clic droit sur la colonne \texttt{Color}
+$\rightarrow$ \textbf{Replace Values} :
+
+\begin{lstlisting}[style=mstyle]
+#"Remplacement couleur NA" = Table.ReplaceValue(#"Typage des colonnes", "NA", "Not Applicable", Replacer.ReplaceValue, {"Color"})
+\end{lstlisting}
+
+\begin{notebox}
+\textbf{Pourquoi ne rien supprimer ?} Les lignes avec une clé $-1$ ou sans date
+d'expédition représentent du chiffre d'affaires réel. Les supprimer ferait baisser le
+total des ventes (109\,809\,274~\$) et fausserait toutes les analyses.
+\end{notebox}
+
+% ──────────────────────────────────────────────────────────────────────────────
+\subsection{Q7 – Détection des doublons}
+
+Deux requêtes de contrôle ont été créées (clic droit sur la table $\rightarrow$
+\textbf{Reference}).
+
+\textbf{1. \texttt{Controle\_Doublons\_Cles}} : pour chaque clé, on compare le nombre de
+lignes au nombre de valeurs distinctes. Si les deux sont égaux, la clé est unique.
+
+\begin{lstlisting}[style=mstyle]
+let
+    Verifier = (t as table, nomTable as text, colonne as text, typeControle as text) as record =>
+        let
+            nbLignes = Table.RowCount(t),
+            nbDistincts = List.Count(List.Distinct(Table.Column(t, colonne)))
+        in
+            [Table = nomTable, Colonne = colonne, Controle = typeControle,
+             Nb_lignes = nbLignes, Nb_valeurs_distinctes = nbDistincts,
+             Nb_doublons = nbLignes - nbDistincts,
+             Resultat = if nbLignes = nbDistincts then "OK - aucun doublon" else "Valeurs repetees"],
+    #"Contrôles des clés" = Table.FromRecords({
+        Verifier(Fact_Sales, "Fact_Sales", "SalesOrderLineKey", "Cle primaire"),
+        Verifier(Dim_Product, "Dim_Product", "ProductKey", "Cle primaire"),
+        Verifier(Dim_Customer, "Dim_Customer", "Customer ID", "Identifiant metier"),
+        Verifier(Dim_Customer, "Dim_Customer", "Customer", "Nom (homonymes)"),
+        Verifier(Dim_Product, "Dim_Product", "SKU", "SKU (historique SCD2)")
+        // ... même contrôle pour les autres tables
+    })
+in
+    #"Contrôles des clés"
+\end{lstlisting}
+
+\textbf{2. \texttt{Controle\_Doublons\_Metier}} : on cherche les lignes de ventes
+identiques sur \textbf{toutes les colonnes sauf la clé}.
+
+\begin{lstlisting}[style=mstyle]
+let
+    Source = Fact_Sales,
+    #"Colonnes hors clé" = List.RemoveItems(Table.ColumnNames(Source), {"SalesOrderLineKey"}),
+    #"Regroupement sur toutes les colonnes hors clé" = Table.Group(Source, #"Colonnes hors clé",
+        {{"Nb_lignes", each Table.RowCount(_), Int64.Type},
+         {"SalesOrderLineKeys", each Text.Combine(List.Transform([SalesOrderLineKey], Text.From), " ; "), type text}}),
+    #"Lignes identiques (doublons métier)" = Table.SelectRows(#"Regroupement sur toutes les colonnes hors clé", each [Nb_lignes] > 1)
+in
+    #"Lignes identiques (doublons métier)"
+\end{lstlisting}
+
+\textbf{Résultats :}
+\begin{itemize}[leftmargin=*]
+    \item \textbf{0 doublon} sur les sept clés primaires et sur les identifiants métier
+    \texttt{Customer ID} et \texttt{Reseller ID}.
+    \item \textbf{9 paires} de ventes identiques hors clé, mais elles appartiennent à des
+    \textbf{commandes différentes} : ce sont de vrais achats répétés. Elles sont conservées.
+    \item 84 noms de clients et 2 noms de revendeurs apparaissent plusieurs fois : ce sont
+    des \textbf{homonymes}, avec des identifiants différents.
+    \item 102 SKU apparaissent plusieurs fois dans \texttt{Dim\_Product} : c'est
+    l'\textbf{historique des prix} (SCD type 2), pas une erreur.
+\end{itemize}
+
+\textbf{Stratégie :} aucune suppression. Un doublon se juge sur la clé et sur le sens
+métier, et non sur la simple ressemblance des valeurs.
+
+% ──────────────────────────────────────────────────────────────────────────────
+\subsection{Q8 – Cohérence des quantités, prix, coûts et montants}
+
+La requête \texttt{Controle\_Coherence\_Montants} recalcule chaque règle de calcul, ligne
+par ligne, et compte les lignes en écart :
+
+\begin{lstlisting}[style=mstyle]
+#"Ajout Ctrl_Extended" = Table.AddColumn(Source, "Ctrl_Extended",
+    each Number.Round([Order Quantity] * [Unit Price] - [Extended Amount], 2), type number),
+#"Ajout Ctrl_Cost" = Table.AddColumn(#"Ajout Ctrl_Extended", "Ctrl_Cost",
+    each Number.Round([Order Quantity] * [Product Standard Cost] - [Total Product Cost], 2), type number),
+#"Ajout Ctrl_Sales" = Table.AddColumn(#"Ajout Ctrl_Cost", "Ctrl_Sales",
+    each Number.Round([Extended Amount] * (1 - [Unit Price Discount Pct]) - [Sales Amount], 2), type number),
+#"Ajout Line_Margin" = Table.AddColumn(#"Ajout Ctrl_Sales", "Line_Margin",
+    each [Sales Amount] - [Total Product Cost], type number)
+\end{lstlisting}
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabularx}{\textwidth}{X r}
+\toprule
+\textbf{Règle vérifiée} & \textbf{Lignes en écart} \\
+\midrule
+Quantité, prix et coût strictement positifs & 0 \\
+\texttt{Extended Amount} = quantité $\times$ \texttt{Unit Price} & 0 \\
+\texttt{Total Product Cost} = quantité $\times$ \texttt{Product Standard Cost} & 0 \\
+Coût de la vente = coût standard du catalogue produit & 0 \\
+\texttt{Sales Amount} = \texttt{Extended Amount} $\times$ (1 $-$ remise) & \textbf{3\,282} (2,7\,\%) \\
+Marge de la ligne $\geq 0$ & \textbf{21\,829} (18\,\%) \\
+\bottomrule
+\end{tabularx}
+\caption{Résultats des contrôles de cohérence des montants}
+\end{table}
+
+Une seconde requête, \texttt{Controle\_Remises\_Reelles}, analyse les 3\,282 lignes en écart.
+Elles appartiennent \textbf{toutes au canal Reseller} et correspondent à des remises de
+2\,\% à 40\,\% (environ \textbf{527\,508~\$} au total). Ces remises ont bien été appliquées
+au montant facturé, mais elles n'ont \textbf{pas été saisies} dans la colonne
+\texttt{Unit Price Discount Pct}, qui vaut toujours 0.
+
+\textbf{Correction :} une colonne \texttt{Real Discount \%} a été ajoutée dans
+\texttt{Fact\_Sales}. Elle recalcule la vraie remise à partir des montants :
+
+\begin{lstlisting}[style=mstyle]
+#"Ajout Remise réelle %" = Table.AddColumn(#"Typage des colonnes", "Real Discount %",
+    each if [Extended Amount] = 0 then null
+         else Number.Round(1 - [Sales Amount] / [Extended Amount], 4), Percentage.Type)
+\end{lstlisting}
+
+\textbf{Pourquoi ?}
+\begin{itemize}[leftmargin=*]
+    \item La colonne de remise de la source n'est pas fiable : on recalcule la remise
+    réelle à partir des montants.
+    \item Le chiffre d'affaires officiel reste \texttt{Sales Amount}, le montant réellement
+    facturé.
+    \item Les 21\,829 ventes à perte sont réelles : elles sont conservées et seront
+    analysées dans la Partie V (rentabilité des produits).
+\end{itemize}
+
+% ──────────────────────────────────────────────────────────────────────────────
+\subsection{Q9 – Cohérence chronologique des dates}
+
+Les dates de la table des ventes arrivent sous forme de clés entières (par exemple
+\texttt{20170702}). On a d'abord créé de vraies colonnes de type Date, puis trois colonnes
+utiles pour la logistique :
+
+\begin{lstlisting}[style=mstyle]
+#"Ajout OrderDate" = Table.AddColumn(#"Ajout Remise réelle %", "OrderDate",
+    each #date(Number.IntegerDivide([OrderDateKey], 10000),
+               Number.Mod(Number.IntegerDivide([OrderDateKey], 100), 100),
+               Number.Mod([OrderDateKey], 100)), type date),
+// même calcul pour DueDate ; ShipDate reste vide si ShipDateKey est vide
+#"Ajout ShipDate" = Table.AddColumn(#"Ajout DueDate", "ShipDate",
+    each if [ShipDateKey] = null then null else #date(...), type date),
+#"Ajout Délai expédition (j)" = Table.AddColumn(#"Ajout ShipDate", "Ship Lead Days",
+    each if [ShipDate] = null then null else Duration.Days([ShipDate] - [OrderDate]), Int64.Type),
+#"Ajout Statut expédition" = Table.AddColumn(#"Ajout Délai expédition (j)", "Shipping Status",
+    each if [ShipDate] = null then "Non expédiée" else "Expédiée", type text),
+#"Ajout Retard" = Table.AddColumn(#"Ajout Statut expédition", "Shipped Late",
+    each if [ShipDate] = null then null else [ShipDate] > [DueDate], type logical)
+\end{lstlisting}
+
+Trois requêtes de contrôle vérifient ensuite les dates : \texttt{Controle\_Chronologie},
+\texttt{Controle\_ShipDate\_Manquantes} et \texttt{Controle\_Couverture\_Fiscale}.
+
+\textbf{Résultats :}
+\begin{itemize}[leftmargin=*]
+    \item Échéance antérieure à la commande : \textbf{0}. Expédition antérieure à la
+    commande : \textbf{0}. Expédition après l'échéance (retard) : \textbf{0}.
+    \item Le délai d'expédition est \textbf{toujours de 7 jours} et l'échéance
+    \textbf{toujours de 10 jours} après la commande : les données sont synthétiques.
+    \item Les 2\,113 lignes sans date d'expédition (513 commandes) correspondent toutes à
+    des commandes passées du \textbf{9 au 15 juin 2020}, les sept derniers jours des
+    données. Avec un délai de 7 jours, ces commandes n'étaient pas encore expédiées.
+    \item Couverture fiscale : FY2018 et FY2019 sont \textbf{complètes}, FY2020 est
+    \textbf{partielle} (ventes jusqu'au 15/06/2020) et FY2021 ne contient \textbf{aucune
+    vente}.
+\end{itemize}
+
+\textbf{Pourquoi ?} Les vraies dates permettent de calculer les délais de la Partie VIII.
+La couverture fiscale évite de comparer une année partielle à une année complète, ce qui
+fausserait le calcul de la croissance (question 43).
+
+% ──────────────────────────────────────────────────────────────────────────────
+\subsection{Q10 – Documentation des transformations}
+
+Toutes les étapes Power Query portent un \textbf{nom explicite en français}, ce qui permet
+à n'importe quel membre de l'équipe de comprendre chaque transformation en lisant la liste
+des étapes appliquées (\emph{Applied Steps}).
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabularx}{\textwidth}{>{\raggedright}p{3.1cm} >{\raggedright}p{4.6cm} X}
+\toprule
+\textbf{Table} & \textbf{Étape} & \textbf{Justification} \\
+\midrule
+Les 7 tables & Typage des colonnes & Types vérifiés à la main (Q5). \\
+\texttt{Dim\_Product} & Remplacement couleur NA & Valeur non applicable explicite (Q6). \\
+\texttt{Fact\_Sales} & Ajout Remise réelle \% & Remise cachée des revendeurs (Q8). \\
+\texttt{Fact\_Sales} & Ajout OrderDate / DueDate / ShipDate & Vraies dates à partir des clés (Q9). \\
+\texttt{Fact\_Sales} & Ajout Délai expédition (j) & Délai en jours pour la Partie VIII. \\
+\texttt{Fact\_Sales} & Ajout Statut expédition & Traiter les dates vides sans supprimer de lignes (Q6, Q9). \\
+\texttt{Fact\_Sales} & Ajout Retard & Suivi du respect des échéances (Partie VIII). \\
+\bottomrule
+\end{tabularx}
+\caption{Transformations appliquées aux tables du modèle}
+\end{table}
+
+Les requêtes sont rangées en deux groupes :
+\begin{itemize}[leftmargin=*]
+    \item \textbf{Other Queries} : les sept tables, chargées dans le modèle ;
+    \item \textbf{Controles qualite} : les sept requêtes de vérification. L'option
+    \textbf{Enable load} est décochée (clic droit sur la requête) : elles ne sont pas
+    chargées dans le modèle et n'alourdissent pas le fichier.
+\end{itemize}
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabularx}{\textwidth}{>{\raggedright}p{5.4cm} X}
+\toprule
+\textbf{Requête de contrôle} & \textbf{Ce qu'elle vérifie} \\
+\midrule
+\texttt{Controle\_Doublons\_Cles} & Unicité des clés et des identifiants (Q7) \\
+\texttt{Controle\_Doublons\_Metier} & Ventes identiques hors clé (Q7) \\
+\texttt{Controle\_Coherence\_Montants} & Calculs des montants, coûts et marges (Q8) \\
+\texttt{Controle\_Remises\_Reelles} & Détail des remises non saisies (Q8) \\
+\texttt{Controle\_Chronologie} & Ordre des dates commande, échéance, expédition (Q9) \\
+\texttt{Controle\_ShipDate\_Manquantes} & Lignes sans date d'expédition (Q6, Q9) \\
+\texttt{Controle\_Couverture\_Fiscale} & Années fiscales couvertes par les ventes (Q9) \\
+\bottomrule
+\end{tabularx}
+\caption{Requêtes du groupe \og Controles qualite \fg{}}
+\end{table}
+
+\begin{notebox}
+\textbf{Bilan de la Partie I :} les sept tables sont importées et correctement typées.
+Les données sont propres (aucune erreur, aucun doublon de clé) et aucune ligne de vente n'a
+été supprimée. Trois points sont à retenir pour la suite :
+\begin{itemize}[leftmargin=*]
+    \item le chiffre d'affaires est \texttt{Sales Amount}, et la remise réelle est
+    \texttt{Real Discount \%} ;
+    \item seules FY2018 et FY2019 sont des années fiscales complètes ;
+    \item les délais logistiques sont fixes (7 et 10 jours), donc peu variés.
+\end{itemize}
+\end{notebox}
+
+% ══════════════════════════════════════════════════════════════════════════════
+% \section{Modélisation des données}   % Partie II (à rédiger)
+
+\end{document}
