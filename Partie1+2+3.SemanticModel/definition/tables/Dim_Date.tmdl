@@ -1,0 +1,164 @@
+table Dim_Date
+	lineageTag: 0fc00b4f-14b4-4396-84b6-aed83b169710
+	dataCategory: Time
+
+	column DateKey
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 18da8d1b-3bb6-464d-86ac-a8959dccb662
+		summarizeBy: none
+		sourceColumn: DateKey
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column Date
+		dataType: dateTime
+		isKey
+		formatString: Long Date
+		lineageTag: f8b1c07e-251c-4f17-869e-e205cd3cef6b
+		summarizeBy: none
+		sourceColumn: Date
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column 'Fiscal Year'
+		dataType: string
+		lineageTag: 96c190b3-9558-4b8e-aca5-acdc3ff96928
+		summarizeBy: none
+		sourceColumn: Fiscal Year
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Fiscal Quarter'
+		dataType: string
+		lineageTag: 16bb4f9b-7663-47f1-82a4-3935133951d0
+		summarizeBy: none
+		sourceColumn: Fiscal Quarter
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column Month
+		dataType: string
+		lineageTag: d9e741e4-6d7b-459f-afcd-8700889a0ee3
+		summarizeBy: none
+		sourceColumn: Month
+		sortByColumn: MonthKey
+
+		changedProperty = SortByColumn
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Full Date'
+		dataType: string
+		lineageTag: 89997d17-904d-4122-ba5e-4afa6006ff82
+		summarizeBy: none
+		sourceColumn: Full Date
+		sortByColumn: Date
+
+		changedProperty = SortByColumn
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column MonthKey
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 36db5155-305b-43b2-8d10-afb787306cb1
+		summarizeBy: count
+		sourceColumn: MonthKey
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Fiscal Month Number' = MOD(MONTH('Dim_Date'[Date]) - 7, 12) + 1
+		isHidden
+		lineageTag: f2317a88-9206-45a8-9ea5-523c2159b06d
+		summarizeBy: none
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column 'Fiscal Quarter Number' = ROUNDUP('Dim_Date'[Fiscal Month Number] / 3, 0)
+		lineageTag: 5d772179-c6d4-429e-8b98-9e664b035f72
+		summarizeBy: none
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column 'Month Name' = FORMAT('Dim_Date'[Date], "MMM")
+		lineageTag: 076958f0-f11d-4a00-8756-7cf7c4b70717
+		summarizeBy: none
+		sortByColumn: 'Fiscal Month Order'
+
+		changedProperty = SortByColumn
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Fiscal Month Order' = MOD(MONTH('Dim_Date'[Date]) + 5, 12) + 1
+		formatString: 0
+		lineageTag: 1f2047ab-5112-45e8-a5b5-0af3435f1767
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	hierarchy 'Hiérarchie Fiscale'
+		lineageTag: 71266473-e364-4681-9ba1-010635b47117
+
+		level 'Fiscal Year'
+			lineageTag: 3b40bb9e-6ee0-4843-8220-db53270d7fc1
+			column: 'Fiscal Year'
+
+		level 'Fiscal Quarter'
+			lineageTag: 8ac8646b-b2d5-476e-b73a-f30d1b3353a3
+			column: 'Fiscal Quarter'
+
+		level Month
+			lineageTag: 7f1a9723-684d-4cec-9a59-a83e0ad90d77
+			column: Month
+
+		level Date
+			lineageTag: 8eadd951-f13f-4eca-80fa-acffcbc7ee47
+			column: Date
+
+		changedProperty = IsHidden
+
+	partition Dim_Date = m
+		mode: import
+		source =
+				let
+				    Source = Excel.Workbook(File.Contents("C:\Users\hp\Desktop\Projet-BI\Projet-BI\X_Sales.xlsx"), null, true),
+				    Date_Table = Source{[Item="Date",Kind="Table"]}[Data],
+				    #"Typage des colonnes" = Table.TransformColumnTypes(Date_Table,{{"DateKey", Int64.Type}, {"Date", type date}, {"Fiscal Year", type text}, {"Fiscal Quarter", type text}, {"Month", type text}, {"Full Date", type text}, {"MonthKey", Int64.Type}})
+				in
+				    #"Typage des colonnes"
+
+	changedProperty = IsHidden
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

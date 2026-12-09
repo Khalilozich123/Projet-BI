@@ -1,0 +1,30 @@
+relationship AutoDetected_cfb7903b-ce02-45c6-9a50-45142d011905
+	fromColumn: Fact_Sales.ResellerKey
+	toColumn: Dim_Reseller.ResellerKey
+
+relationship AutoDetected_7a5a2573-f086-4915-9331-8730ee090db5
+	fromColumn: Fact_Sales.CustomerKey
+	toColumn: Dim_Customer.CustomerKey
+
+relationship AutoDetected_c5ef810e-1aee-40b2-827f-39434510e028
+	fromColumn: Fact_Sales.ProductKey
+	toColumn: Dim_Product.ProductKey
+
+relationship AutoDetected_f4530cfb-5897-43ab-a18e-f4b9f1f491da
+	fromColumn: Fact_Sales.SalesTerritoryKey
+	toColumn: Dim_SalesTerritory.SalesTerritoryKey
+
+relationship 9d218d31-6a62-1146-d1b2-cc1a03c89ade
+	fromColumn: Fact_Sales.OrderDateKey
+	toColumn: Dim_Date.DateKey
+
+relationship c1c6ec93-e8a6-e010-455a-2bb7a66ab3fb
+	isActive: false
+	fromColumn: Fact_Sales.DueDateKey
+	toColumn: Dim_Date.DateKey
+
+relationship 2fe646c2-73ef-8882-1aed-8a7a9af4781c
+	isActive: false
+	fromColumn: Fact_Sales.ShipDateKey
+	toColumn: Dim_Date.DateKey
+

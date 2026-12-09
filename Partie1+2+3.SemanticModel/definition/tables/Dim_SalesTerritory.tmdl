@@ -1,0 +1,77 @@
+table Dim_SalesTerritory
+	excludeFromModelRefresh
+	lineageTag: 7277495f-d33f-4a4c-ae37-e8918f02bb44
+
+	column SalesTerritoryKey
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 5521edaf-eab3-46a7-9802-e91387114fb6
+		summarizeBy: none
+		sourceColumn: SalesTerritoryKey
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column Region
+		dataType: string
+		lineageTag: ab511f21-c4c9-47eb-a25e-adf476e326b8
+		summarizeBy: none
+		sourceColumn: Region
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column Country
+		dataType: string
+		lineageTag: 36ff3d16-9236-4cca-81bb-6b8359436aee
+		summarizeBy: none
+		sourceColumn: Country
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column Group
+		dataType: string
+		lineageTag: f984af39-7fe4-44f3-bd6a-d0d3ac5cc242
+		summarizeBy: none
+		sourceColumn: Group
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	hierarchy 'Hiérarchie Territoire'
+		lineageTag: 79ad2207-3cd1-499f-8002-86ee0f466f00
+
+		level Group
+			lineageTag: 445fc9ea-055a-4953-b401-4c5cae3a61dd
+			column: Group
+
+		level Country
+			lineageTag: 7348bf5b-dada-47da-953c-7b79d9d911b4
+			column: Country
+
+		level Region
+			lineageTag: 937e0fce-4a9d-4040-b092-7be65892dffc
+			column: Region
+
+	partition Dim_SalesTerritory = m
+		mode: import
+		source =
+				let
+				    Source = Excel.Workbook(File.Contents("C:\Users\hp\Desktop\Projet-BI\Projet-BI\X_Sales.xlsx"), null, true),
+				    SalesTerritory_Table = Source{[Item="SalesTerritory",Kind="Table"]}[Data],
+				    #"Typage des colonnes" = Table.TransformColumnTypes(SalesTerritory_Table,{{"SalesTerritoryKey", Int64.Type}, {"Region", type text}, {"Country", type text}, {"Group", type text}})
+				in
+				    #"Typage des colonnes"
+
+	changedProperty = IsHidden
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

@@ -1,0 +1,29 @@
+model Model
+	culture: en-US
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: en-US
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+/// Requetes de verification (non chargees dans le modele) - Partie I
+queryGroup 'Controles qualite'
+
+	annotation PBI_QueryGroupOrder = 0
+
+annotation __PBI_TimeIntelligenceEnabled = 0
+
+annotation PBI_QueryOrder = ["Fact_Sales","Dim_SalesOrder","Dim_Product","Dim_Customer","Dim_SalesTerritory","Dim_Reseller","Dim_Date","Controle_Doublons_Metier","Controle_Doublons_Cles","Controle_Coherence_Montants","Controle_Remises_Reelles","Controle_Chronologie","Controle_ShipDate_Manquantes","Controle_Couverture_Fiscale","_Mesures"]
+
+annotation PBI_ProTooling = ["DevMode"]
+
+ref table Fact_Sales
+ref table Dim_Product
+ref table Dim_Customer
+ref table Dim_Reseller
+ref table Dim_Date
+ref table Dim_SalesTerritory
+ref table _Mesures
+
+ref cultureInfo en-US
+

@@ -1,0 +1,118 @@
+table Dim_Product
+	lineageTag: 281a99f1-20cd-4f35-8f17-04c3101296b8
+
+	column ProductKey
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: eaf49643-cbc9-47ff-bb1e-aa645bc2a964
+		summarizeBy: none
+		sourceColumn: ProductKey
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column SKU
+		dataType: string
+		lineageTag: 99905647-f398-4dad-b178-62a8537a0cb6
+		summarizeBy: none
+		sourceColumn: SKU
+
+		annotation SummarizationSetBy = Automatic
+
+	column Product
+		dataType: string
+		lineageTag: 417e4f9e-2e6e-4847-9fb4-48f1b5af140d
+		summarizeBy: none
+		sourceColumn: Product
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Standard Cost'
+		dataType: decimal
+		formatString: \$#,0.###############;(\$#,0.###############);\$#,0.###############
+		lineageTag: 69203f25-1eed-4f65-858f-c8ef7c78cb58
+		summarizeBy: none
+		sourceColumn: Standard Cost
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-US"}
+
+	column Color
+		dataType: string
+		lineageTag: abf6f90c-2e8c-4000-9f71-ea721bef1c38
+		summarizeBy: none
+		sourceColumn: Color
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'List Price'
+		dataType: decimal
+		formatString: \$#,0.###############;(\$#,0.###############);\$#,0.###############
+		lineageTag: d2ec70a2-c464-474e-92ca-d250265b259d
+		summarizeBy: none
+		sourceColumn: List Price
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-US"}
+
+	column Model
+		dataType: string
+		lineageTag: 2c3c04f4-d541-4ea6-a7e6-eef02c077bdc
+		summarizeBy: none
+		sourceColumn: Model
+
+		annotation SummarizationSetBy = Automatic
+
+	column Subcategory
+		dataType: string
+		lineageTag: 33594d6e-9b0c-49dc-8aa1-7c0697a85582
+		summarizeBy: none
+		sourceColumn: Subcategory
+
+		annotation SummarizationSetBy = Automatic
+
+	column Category
+		dataType: string
+		lineageTag: 03853ae6-6fb6-4693-87e6-7107a71366d9
+		summarizeBy: none
+		sourceColumn: Category
+
+		annotation SummarizationSetBy = Automatic
+
+	hierarchy 'Hiérarchie Produit'
+		lineageTag: 6e1d91e3-41b4-47f9-9dc0-d308a80273e8
+
+		level Category
+			lineageTag: 9a9d4295-ed88-4b4c-8fde-9839ca2f2a7d
+			column: Category
+
+		level Subcategory
+			lineageTag: 0b1c82f1-9145-4f95-8845-e12de37c7b47
+			column: Subcategory
+
+		level Model
+			lineageTag: d1822c16-6d68-4371-9d13-1274bb2e1327
+			column: Model
+
+		level Product
+			lineageTag: 0a8639bc-4976-4dfe-bf84-5b8bfe6b665b
+			column: Product
+
+	partition Dim_Product = m
+		mode: import
+		source =
+				let
+				    Source = Excel.Workbook(File.Contents("C:\Users\hp\Desktop\Projet-BI\Projet-BI\X_Sales.xlsx"), null, true),
+				    Product_Table = Source{[Item="Product",Kind="Table"]}[Data],
+				    #"Typage des colonnes" = Table.TransformColumnTypes(Product_Table,{{"ProductKey", Int64.Type}, {"SKU", type text}, {"Product", type text}, {"Standard Cost", Currency.Type}, {"Color", type text}, {"List Price", Currency.Type}, {"Model", type text}, {"Subcategory", type text}, {"Category", type text}})
+				in
+				    #"Typage des colonnes"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

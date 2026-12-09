@@ -1,0 +1,214 @@
+table _Mesures
+	lineageTag: df38c663-73e7-4026-9863-5dd8c5926f0f
+
+	measure CA = SUM(Fact_Sales[Sales Amount])
+		formatString: \$#,0.00;(\$#,0.00);\$#,0.00
+		lineageTag: 1af3ae01-3871-4318-b8ad-2fa4498ecccb
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-US"}
+
+	measure 'CA par date de commande' = [CA]
+		formatString: \$#,0.00;(\$#,0.00);\$#,0.00
+		lineageTag: 1ba09b84-212f-4251-b46a-2a9867115ab1
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-US"}
+
+	measure 'CA par date d''échéance' =
+			
+			CALCULATE([CA], USERELATIONSHIP('Dim_Date'[DateKey], 'Fact_Sales'[DueDateKey]))
+		formatString: \$#,0.00;(\$#,0.00);\$#,0.00
+		lineageTag: 995b9930-ab60-44f8-a3da-724d7c805199
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-US"}
+
+	measure 'CA par date d''expédition' =
+			
+			CALCULATE([CA], USERELATIONSHIP('Dim_Date'[DateKey], 'Fact_Sales'[ShipDateKey]))
+		formatString: \$#,0.00;(\$#,0.00);\$#,0.00
+		lineageTag: a5eb5cb3-0be8-4199-87ec-c742e1a435c9
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-US"}
+
+	measure 'CA sans date d''expédition' =
+			
+			CALCULATE([CA], Fact_Sales[ShipDateKey] = BLANK())
+		formatString: \$#,0.00;(\$#,0.00);\$#,0.00
+		lineageTag: 4c1ed683-62d8-476c-a44b-d78d509c2e0d
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-US"}
+
+	measure Coût = SUM(Fact_Sales[Total Product Cost])
+		formatString: \$#,0.00;(\$#,0.00);\$#,0.00
+		lineageTag: 9fa3690f-e83e-476f-a99a-473bc81e7e44
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-US"}
+
+	measure 'Marge Brute' = [CA] - [Coût]
+		formatString: \$#,0.00;(\$#,0.00);\$#,0.00
+		lineageTag: c72bae12-35eb-429b-9b90-cc7f7fc62974
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-US"}
+
+	measure 'Taux Marge' = DIVIDE([Marge Brute], [CA])
+		formatString: 0.00\ %;-0.00\ %;0.00\ %
+		lineageTag: 983b226d-a35f-44a4-9a1f-d72cd40867a8
+
+	measure Quantité = SUM(Fact_Sales[Order Quantity])
+		formatString: 0
+		lineageTag: b9e0130a-912a-451a-9c5a-fa1632b24094
+
+	measure 'Nb Commandes' = DISTINCTCOUNT(Fact_Sales[Sales Order])
+		formatString: 0
+		lineageTag: 903ab30c-efbe-4eda-927e-ea7e1455111b
+
+	measure 'Nb Lignes' = COUNTROWS(Fact_Sales)
+		formatString: 0
+		lineageTag: 785499f2-3f1d-440c-9f80-1c0e7a2a7a14
+
+	measure 'Nb Produits Vendus' = DISTINCTCOUNT(Dim_Product[SKU])
+		formatString: 0
+		lineageTag: fcf1617c-0de4-4514-b2cd-a3c145f953b4
+
+	measure 'Clients Actifs' =
+			
+			CALCULATE(
+			    DISTINCTCOUNT(Fact_Sales[CustomerKey]),
+			    Fact_Sales[CustomerKey] <> -1
+			)
+		formatString: 0
+		lineageTag: 0b50692a-b467-407f-bd48-1b224de37cfc
+
+	measure 'Revendeurs Actifs' =
+			
+			CALCULATE(
+			    DISTINCTCOUNT(Fact_Sales[ResellerKey]),
+			    Fact_Sales[ResellerKey] <> -1
+			)
+		formatString: 0
+		lineageTag: 5c6d88e4-4ca2-415d-820b-acdd3bff1cf7
+
+	measure 'Panier Moyen' = DIVIDE([CA], [Nb Commandes])
+		formatString: \$#,0.00;(\$#,0.00);\$#,0.00
+		lineageTag: ad5c6b45-007d-41b0-93c0-34238f51bfd6
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-US"}
+
+	measure 'Prix Moyen Pondéré' = DIVIDE([CA], [Quantité])
+		formatString: \$#,0.00;(\$#,0.00);\$#,0.00
+		lineageTag: e0b20073-810c-4fda-856b-7536b74a909b
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-US"}
+
+	measure 'Qté Moy / Commande' = DIVIDE([Quantité], [Nb Commandes])
+		formatString: 0.00
+		lineageTag: 4d090e6e-7e5e-4787-a017-e291ab862446
+
+	measure 'Marge Moy / Commande' = DIVIDE([Marge Brute], [Nb Commandes])
+		formatString: \$#,0.00;(\$#,0.00);\$#,0.00
+		lineageTag: d763c83e-a2d9-4dc1-9eb7-7a7efcc1da8f
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-US"}
+
+	measure 'CA N-1' =
+			
+			CALCULATE([CA], SAMEPERIODLASTYEAR(Dim_Date[Date]))
+		formatString: \$#,0.00;(\$#,0.00);\$#,0.00
+		lineageTag: 9ea106d2-a808-4f82-bdf1-36d10c387ea0
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-US"}
+
+	measure 'Croissance CA %' = DIVIDE([CA] - [CA N-1], [CA N-1])
+		formatString: 0.00\ %;-0.00\ %;0.00\ %
+		lineageTag: 09a26890-e68f-4362-8dea-e4dc542257a4
+
+	measure 'Marge N-1' =
+			
+			CALCULATE([Marge Brute], SAMEPERIODLASTYEAR(Dim_Date[Date]))
+		formatString: \$#,0.00;(\$#,0.00);\$#,0.00
+		lineageTag: 5a557a82-befd-4aee-ae45-50094d645c5b
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-US"}
+
+	measure 'Croissance Marge %' =
+			
+			DIVIDE([Marge Brute] - [Marge N-1], [Marge N-1])
+		formatString: #,0.00\ %;-#,0.00\ %;#,0.00\ %
+		lineageTag: 4dc0dc91-218a-4d56-946e-be61e0d02c01
+
+	measure 'CA YTD Fiscal' = TOTALYTD([CA], Dim_Date[Date], "06-30")
+		formatString: \$#,0.00;(\$#,0.00);\$#,0.00
+		lineageTag: eb0feba7-536e-47f4-9cea-93f1cb7cbe43
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-US"}
+
+	measure 'Contribution CA %' =
+			
+			DIVIDE([CA], CALCULATE([CA], ALLSELECTED()))
+		formatString: 0.00\ %;-0.00\ %;0.00\ %
+		lineageTag: 2e55f864-0460-4978-b83d-25e2cf16f82c
+
+	measure 'Délai Expédition Moyen' = AVERAGE(Fact_Sales[Ship Lead Days])
+		formatString: 0
+		lineageTag: 7299ca96-b1c2-41d4-b60a-0d77253015e9
+
+	measure '% Commandes avec expédition complète' =
+			
+			VAR CommandesCompletes =
+			    COUNTROWS(
+			        FILTER(
+			            VALUES(Fact_Sales[Sales Order]),
+			            CALCULATE(
+			                COUNTROWS(Fact_Sales),
+			                Fact_Sales[ShipDate] = BLANK()
+			            ) = 0
+			        )
+			    )
+			RETURN
+			    DIVIDE(CommandesCompletes, [Nb Commandes])
+		formatString: 0.00\ %;-0.00\ %;0.00\ %
+		lineageTag: d588e6de-ce80-4f30-9644-714c92ed6604
+
+	measure '% Commandes avec ligne non expédiée' =
+			
+			VAR CommandesIncompletes =
+			    COUNTROWS(
+			        FILTER(
+			            VALUES(Fact_Sales[Sales Order]),
+			            CALCULATE(
+			                COUNTROWS(Fact_Sales),
+			                Fact_Sales[ShipDate] = BLANK()
+			            ) > 0
+			        )
+			    )
+			RETURN
+			    DIVIDE(CommandesIncompletes, [Nb Commandes])
+		formatString: 0.00\ %;-0.00\ %;0.00\ %
+		lineageTag: d56efe05-b2af-4d82-bef2-b698cf276b65
+
+	measure 'Coût moyen' = DIVIDE([Coût], [Quantité])
+		formatString: #,0.###############\ "DH";-#,0.###############\ "DH";#,0.###############\ "DH"
+		lineageTag: 185b0dd1-c5eb-4d99-86d8-af2475a717cf
+
+		annotation PBI_FormatHint = {"currencyCulture":"fr-MA"}
+
+	column Column1
+		dataType: string
+		isHidden
+		lineageTag: 3d814290-aab0-4f1e-ba8b-53e53dbd5a65
+		summarizeBy: none
+		sourceColumn: Column1
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	partition _Mesures = m
+		mode: import
+		source =
+				let
+				    Source = Table.FromRows(Json.Document(Binary.Decompress(Binary.FromText("i44FAA==", BinaryEncoding.Base64), Compression.Deflate)), let _t = ((type nullable text) meta [Serialized.Text = true]) in type table [Column1 = _t])
+				in
+				    Source
+
+	annotation PBI_ResultType = Table
+

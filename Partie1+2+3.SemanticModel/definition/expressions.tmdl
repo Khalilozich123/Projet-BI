@@ -1,0 +1,191 @@
+expression Controle_Doublons_Metier =
+		let
+		    Source = Fact_Sales,
+		    #"Colonnes hors clé" = List.RemoveItems(Table.ColumnNames(Source), {"SalesOrderLineKey", "Sales Order"}),
+		    #"Regroupement sur toutes les colonnes hors clé" = Table.Group(Source, #"Colonnes hors clé", {{"Nb_lignes", each Table.RowCount(_), Int64.Type}, {"SalesOrderLineKeys", each Text.Combine(List.Transform([SalesOrderLineKey], Text.From), " ; "), type text}, {"Commandes", each Text.Combine(List.Transform([SalesOrderLineKey], each "SO" & Text.From(Number.IntegerDivide(_, 1000))), " ; "), type text}}),
+		    #"Lignes identiques (doublons métier)" = Table.SelectRows(#"Regroupement sur toutes les colonnes hors clé", each [Nb_lignes] > 1)
+		in
+		    #"Lignes identiques (doublons métier)"
+	lineageTag: 7789d107-4f51-4aa6-ac00-f696699f8f86
+	queryGroup: 'Controles qualite'
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
+expression Controle_Doublons_Cles =
+		let
+		    Verifier = (t as table, nomTable as text, colonne as text, typeControle as text) as record =>
+		        let
+		            nbLignes = Table.RowCount(t),
+		            nbDistincts = List.Count(List.Distinct(Table.Column(t, colonne)))
+		        in
+		            [Table = nomTable, Colonne = colonne, Controle = typeControle, Nb_lignes = nbLignes, Nb_valeurs_distinctes = nbDistincts, Nb_doublons = nbLignes - nbDistincts, Resultat = if nbLignes = nbDistincts then "OK - aucun doublon" else "Valeurs repetees"],
+		    #"Contrôles des clés" = Table.FromRecords({
+		        Verifier(Fact_Sales, "Fact_Sales", "SalesOrderLineKey", "Cle primaire"),
+		        Verifier(Dim_SalesOrder, "Dim_SalesOrder", "SalesOrderLineKey", "Cle primaire"),
+		        Verifier(Dim_Product, "Dim_Product", "ProductKey", "Cle primaire"),
+		        Verifier(Dim_Customer, "Dim_Customer", "CustomerKey", "Cle primaire"),
+		        Verifier(Dim_Reseller, "Dim_Reseller", "ResellerKey", "Cle primaire"),
+		        Verifier(Dim_SalesTerritory, "Dim_SalesTerritory", "SalesTerritoryKey", "Cle primaire"),
+		        Verifier(Dim_Date, "Dim_Date", "DateKey", "Cle primaire"),
+		        Verifier(Dim_Customer, "Dim_Customer", "Customer ID", "Identifiant metier"),
+		        Verifier(Dim_Reseller, "Dim_Reseller", "Reseller ID", "Identifiant metier"),
+		        Verifier(Dim_Customer, "Dim_Customer", "Customer", "Nom (homonymes)"),
+		        Verifier(Dim_Reseller, "Dim_Reseller", "Reseller", "Nom (homonymes)"),
+		        Verifier(Dim_Product, "Dim_Product", "SKU", "SKU (historique SCD2)")
+		    }),
+		    #"Typage des colonnes" = Table.TransformColumnTypes(#"Contrôles des clés", {{"Table", type text}, {"Colonne", type text}, {"Controle", type text}, {"Nb_lignes", Int64.Type}, {"Nb_valeurs_distinctes", Int64.Type}, {"Nb_doublons", Int64.Type}, {"Resultat", type text}})
+		in
+		    #"Typage des colonnes"
+	lineageTag: aa49cb0b-d59e-45aa-ad75-770f964333cc
+	queryGroup: 'Controles qualite'
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
+expression Controle_Coherence_Montants =
+		let
+		    Source = Fact_Sales,
+		    #"Ajout Ctrl_Extended" = Table.AddColumn(Source, "Ctrl_Extended", each Number.Round([Order Quantity] * [Unit Price] - [Extended Amount], 2), type number),
+		    #"Ajout Ctrl_Cost" = Table.AddColumn(#"Ajout Ctrl_Extended", "Ctrl_Cost", each Number.Round([Order Quantity] * [Product Standard Cost] - [Total Product Cost], 2), type number),
+		    #"Ajout Ctrl_Sales" = Table.AddColumn(#"Ajout Ctrl_Cost", "Ctrl_Sales", each Number.Round([Extended Amount] * (1 - [Unit Price Discount Pct]) - [Sales Amount], 2), type number),
+		    #"Ajout Line_Margin" = Table.AddColumn(#"Ajout Ctrl_Sales", "Line_Margin", each [Sales Amount] - [Total Product Cost], type number),
+		    #"Fusion avec Dim_Product" = Table.NestedJoin(#"Ajout Line_Margin", {"ProductKey"}, Dim_Product, {"ProductKey"}, "Produit", JoinKind.LeftOuter),
+		    #"Développement Standard Cost" = Table.ExpandTableColumn(#"Fusion avec Dim_Product", "Produit", {"Standard Cost"}, {"Cout_standard_catalogue"}),
+		    Lignes = Table.Buffer(#"Développement Standard Cost"),
+		    Total = Table.RowCount(Lignes),
+		    Compter = (condition as function) as number => Table.RowCount(Table.SelectRows(Lignes, condition)),
+		    #"Tableau des contrôles" = Table.FromRecords({
+		        [Controle = "Nombre total de lignes de ventes", Regle = "-", Nb_lignes = Total],
+		        [Controle = "Quantite nulle ou negative", Regle = "Order Quantity > 0", Nb_lignes = Compter(each [Order Quantity] <= 0)],
+		        [Controle = "Prix unitaire nul ou negatif", Regle = "Unit Price > 0", Nb_lignes = Compter(each [Unit Price] <= 0)],
+		        [Controle = "Cout standard nul ou negatif", Regle = "Product Standard Cost > 0", Nb_lignes = Compter(each [Product Standard Cost] <= 0)],
+		        [Controle = "Extended Amount incoherent", Regle = "Extended Amount = Order Quantity x Unit Price", Nb_lignes = Compter(each Number.Abs([Ctrl_Extended]) > 0.01)],
+		        [Controle = "Total Product Cost incoherent", Regle = "Total Product Cost = Order Quantity x Product Standard Cost", Nb_lignes = Compter(each Number.Abs([Ctrl_Cost]) > 0.01)],
+		        [Controle = "Cout de la vente different du cout catalogue", Regle = "Product Standard Cost = Dim_Product[Standard Cost]", Nb_lignes = Compter(each Number.Abs([Product Standard Cost] - [Cout_standard_catalogue]) > 0.01)],
+		        [Controle = "Remise renseignee", Regle = "Unit Price Discount Pct > 0", Nb_lignes = Compter(each [Unit Price Discount Pct] > 0)],
+		        [Controle = "Sales Amount incoherent avec la remise", Regle = "Sales Amount = Extended Amount x (1 - Unit Price Discount Pct)", Nb_lignes = Compter(each Number.Abs([Ctrl_Sales]) > 0.01)],
+		        [Controle = "Sales Amount superieur a Extended Amount", Regle = "Sales Amount <= Extended Amount", Nb_lignes = Compter(each [Sales Amount] > [Extended Amount] + 0.01)],
+		        [Controle = "Marge de ligne negative (vente a perte)", Regle = "Sales Amount - Total Product Cost >= 0", Nb_lignes = Compter(each [Line_Margin] < 0)]
+		    }),
+		    #"Ajout % des lignes" = Table.AddColumn(#"Tableau des contrôles", "Pct_lignes", each [Nb_lignes] / Total, Percentage.Type),
+		    #"Typage des colonnes" = Table.TransformColumnTypes(#"Ajout % des lignes", {{"Controle", type text}, {"Regle", type text}, {"Nb_lignes", Int64.Type}})
+		in
+		    #"Typage des colonnes"
+	lineageTag: 2235ec0c-7c0a-47eb-9f79-d40cb9d9e6e5
+	queryGroup: 'Controles qualite'
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
+expression Controle_Remises_Reelles =
+		let
+		    Source = Fact_Sales,
+		    #"Développement Channel" = Source,
+		    #"Ajout Remise réelle %" = Table.AddColumn(#"Développement Channel", "Remise_reelle_pct", each Number.Round(1 - [Sales Amount] / [Extended Amount], 2), type number),
+		    #"Lignes avec remise cachée" = Table.SelectRows(#"Ajout Remise réelle %", each [Remise_reelle_pct] > 0),
+		    #"Regroupement par canal et taux" = Table.Group(#"Lignes avec remise cachée", {"Channel", "Remise_reelle_pct"}, {{"Nb_lignes", each Table.RowCount(_), Int64.Type}, {"Montant_avant_remise", each List.Sum([Extended Amount]), Currency.Type}, {"Montant_facture", each List.Sum([Sales Amount]), Currency.Type}}),
+		    #"Ajout Montant de la remise" = Table.AddColumn(#"Regroupement par canal et taux", "Montant_remise", each [Montant_avant_remise] - [Montant_facture], Currency.Type),
+		    #"Typage des colonnes" = Table.TransformColumnTypes(#"Ajout Montant de la remise", {{"Channel", type text}, {"Remise_reelle_pct", Percentage.Type}}),
+		    #"Tri par taux de remise" = Table.Sort(#"Typage des colonnes", {{"Channel", Order.Ascending}, {"Remise_reelle_pct", Order.Ascending}})
+		in
+		    #"Tri par taux de remise"
+	lineageTag: 0f1f5659-d166-442d-b41e-1dc4fa1f2495
+	queryGroup: 'Controles qualite'
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
+expression Controle_Chronologie =
+		let
+		    Source = Fact_Sales,
+		    Lignes = Table.Buffer(Table.SelectColumns(Source, {"SalesOrderLineKey", "OrderDate", "DueDate", "ShipDate", "Ship Lead Days"})),
+		    Total = Table.RowCount(Lignes),
+		    Compter = (condition as function) as number => Table.RowCount(Table.SelectRows(Lignes, condition)),
+		    #"Lignes expédiées" = Table.SelectRows(Lignes, each [ShipDate] <> null),
+		    #"Lignes non expédiées" = Table.SelectRows(Lignes, each [ShipDate] = null),
+		    NbExpediees = Table.RowCount(#"Lignes expédiées"),
+		    NbCommandes = List.Count(List.Distinct(List.Transform(Lignes[SalesOrderLineKey], each Number.IntegerDivide(_, 1000)))),
+		    NbCommandesSansShip = List.Count(List.Distinct(List.Transform(#"Lignes non expédiées"[SalesOrderLineKey], each Number.IntegerDivide(_, 1000)))),
+		    DelaisExpedition = Text.Combine(List.Transform(List.Sort(List.Distinct(#"Lignes expédiées"[Ship Lead Days])), Text.From), ", "),
+		    DelaisEcheance = Text.Combine(List.Transform(List.Sort(List.Distinct(List.Transform(Table.ToRecords(Lignes), each Duration.Days([DueDate] - [OrderDate])))), Text.From), ", "),
+		    #"Tableau des contrôles" = Table.FromRecords({
+		        [Controle = "Nombre total de lignes de ventes", Regle = "-", Nb_cas = Total, Base = Total, Commentaire = Text.From(NbCommandes) & " commandes"],
+		        [Controle = "Echeance anterieure a la commande", Regle = "OrderDate <= DueDate", Nb_cas = Compter(each [DueDate] < [OrderDate]), Base = Total, Commentaire = ""],
+		        [Controle = "Expedition anterieure a la commande", Regle = "OrderDate <= ShipDate", Nb_cas = Compter(each [ShipDate] <> null and [ShipDate] < [OrderDate]), Base = Total, Commentaire = ""],
+		        [Controle = "Expedition apres l'echeance (retard)", Regle = "ShipDate <= DueDate", Nb_cas = Compter(each [ShipDate] <> null and [ShipDate] > [DueDate]), Base = NbExpediees, Commentaire = "sur les lignes expediees"],
+		        [Controle = "Lignes sans date d'expedition", Regle = "ShipDate renseignee", Nb_cas = Table.RowCount(#"Lignes non expédiées"), Base = Total, Commentaire = "commandes du " & Date.ToText(List.Min(#"Lignes non expédiées"[OrderDate]), "dd/MM/yyyy") & " au " & Date.ToText(List.Max(#"Lignes non expédiées"[OrderDate]), "dd/MM/yyyy")],
+		        [Controle = "Commandes avec au moins une ligne sans date d'expedition", Regle = "ShipDate renseignee sur toutes les lignes", Nb_cas = NbCommandesSansShip, Base = NbCommandes, Commentaire = "base = nombre de commandes"],
+		        [Controle = "Delai d'expedition different de 7 jours", Regle = "ShipDate - OrderDate = 7 j", Nb_cas = Table.RowCount(Table.SelectRows(#"Lignes expédiées", each [Ship Lead Days] <> 7)), Base = NbExpediees, Commentaire = "delais observes (j) : " & DelaisExpedition],
+		        [Controle = "Delai d'echeance different de 10 jours", Regle = "DueDate - OrderDate = 10 j", Nb_cas = Compter(each Duration.Days([DueDate] - [OrderDate]) <> 10), Base = Total, Commentaire = "delais observes (j) : " & DelaisEcheance],
+		        [Controle = "Premiere date de commande", Regle = "-", Nb_cas = null, Base = null, Commentaire = Date.ToText(List.Min(Lignes[OrderDate]), "dd/MM/yyyy")],
+		        [Controle = "Derniere date de commande", Regle = "-", Nb_cas = null, Base = null, Commentaire = Date.ToText(List.Max(Lignes[OrderDate]), "dd/MM/yyyy")],
+		        [Controle = "Derniere date d'expedition", Regle = "-", Nb_cas = null, Base = null, Commentaire = Date.ToText(List.Max(#"Lignes expédiées"[ShipDate]), "dd/MM/yyyy")]
+		    }),
+		    #"Ajout % des cas" = Table.AddColumn(#"Tableau des contrôles", "Pct_cas", each if [Base] = null or [Base] = 0 then null else [Nb_cas] / [Base], Percentage.Type),
+		    #"Typage des colonnes" = Table.TransformColumnTypes(#"Ajout % des cas", {{"Controle", type text}, {"Regle", type text}, {"Nb_cas", Int64.Type}, {"Base", Int64.Type}, {"Commentaire", type text}})
+		in
+		    #"Typage des colonnes"
+	lineageTag: d2496a86-4a5c-4316-9155-aa20ba6efe7b
+	queryGroup: 'Controles qualite'
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
+expression Controle_ShipDate_Manquantes =
+		let
+		    Source = Fact_Sales,
+		    #"Lignes sans date d'expédition" = Table.SelectRows(Source, each [ShipDate] = null),
+		    #"Développement Channel et Sales Order" = #"Lignes sans date d'expédition",
+		    #"Ajout Mois de commande" = Table.AddColumn(#"Développement Channel et Sales Order", "Mois_commande", each Date.ToText([OrderDate], "yyyy-MM"), type text),
+		    #"Regroupement par mois et canal" = Table.Group(#"Ajout Mois de commande", {"Mois_commande", "Channel"}, {{"Nb_lignes", each Table.RowCount(_), Int64.Type}, {"Nb_commandes", each List.Count(List.Distinct([Sales Order])), Int64.Type}, {"Premiere_date_commande", each List.Min([OrderDate]), type date}, {"Derniere_date_commande", each List.Max([OrderDate]), type date}, {"CA_concerne", each List.Sum([Sales Amount]), Currency.Type}}),
+		    #"Tri par mois et canal" = Table.Sort(#"Regroupement par mois et canal", {{"Mois_commande", Order.Ascending}, {"Channel", Order.Ascending}})
+		in
+		    #"Tri par mois et canal"
+	lineageTag: a63f160a-1ff0-4a5d-b80a-8c7128377f83
+	queryGroup: 'Controles qualite'
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
+expression Controle_Couverture_Fiscale =
+		let
+		    Source = Fact_Sales,
+		    #"Colonnes utiles" = Table.SelectColumns(Source, {"SalesOrderLineKey", "OrderDateKey", "OrderDate"}),
+		    #"Fusion avec Dim_Date" = Table.NestedJoin(#"Colonnes utiles", {"OrderDateKey"}, Dim_Date, {"DateKey"}, "Calendrier", JoinKind.LeftOuter),
+		    #"Développement Fiscal Year" = Table.ExpandTableColumn(#"Fusion avec Dim_Date", "Calendrier", {"Fiscal Year"}, {"Fiscal Year"}),
+		    #"Ventes par année fiscale" = Table.Group(#"Développement Fiscal Year", {"Fiscal Year"}, {{"Nb_lignes", each Table.RowCount(_), Int64.Type}, {"Nb_commandes", each List.Count(List.Distinct(List.Transform([SalesOrderLineKey], each Number.IntegerDivide(_, 1000)))), Int64.Type}, {"Premiere_commande", each List.Min([OrderDate]), type date}, {"Derniere_commande", each List.Max([OrderDate]), type date}, {"Nb_mois_avec_ventes", each List.Count(List.Distinct(List.Transform([OrderDate], Date.StartOfMonth))), Int64.Type}}),
+		    #"Calendrier fiscal" = Table.Group(Dim_Date, {"Fiscal Year"}, {{"Debut_annee_fiscale", each List.Min([Date]), type date}, {"Fin_annee_fiscale", each List.Max([Date]), type date}, {"Nb_jours", each Table.RowCount(_), Int64.Type}}),
+		    #"Fusion calendrier et ventes" = Table.NestedJoin(#"Calendrier fiscal", {"Fiscal Year"}, #"Ventes par année fiscale", {"Fiscal Year"}, "Ventes", JoinKind.LeftOuter),
+		    #"Développement des ventes" = Table.ExpandTableColumn(#"Fusion calendrier et ventes", "Ventes", {"Nb_lignes", "Nb_commandes", "Premiere_commande", "Derniere_commande", "Nb_mois_avec_ventes"}),
+		    #"Ajout Statut" = Table.AddColumn(#"Développement des ventes", "Statut_annee", each if [Nb_lignes] = null then "Aucune vente" else if [Premiere_commande] <= Date.AddDays([Debut_annee_fiscale], 3) and [Derniere_commande] >= Date.AddDays([Fin_annee_fiscale], -3) then "Complete" else "Partielle (ventes du " & Date.ToText([Premiere_commande], "dd/MM/yyyy") & " au " & Date.ToText([Derniere_commande], "dd/MM/yyyy") & ")", type text),
+		    #"Typage des colonnes" = Table.TransformColumnTypes(#"Ajout Statut", {{"Fiscal Year", type text}, {"Nb_lignes", Int64.Type}, {"Nb_commandes", Int64.Type}, {"Premiere_commande", type date}, {"Derniere_commande", type date}, {"Nb_mois_avec_ventes", Int64.Type}}),
+		    #"Tri par année fiscale" = Table.Sort(#"Typage des colonnes", {{"Fiscal Year", Order.Ascending}})
+		in
+		    #"Tri par année fiscale"
+	lineageTag: f5c8bbb3-c07d-46a7-9e3c-37d77c996e68
+	queryGroup: 'Controles qualite'
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
+expression Dim_SalesOrder =
+		let
+		    Source = Excel.Workbook(File.Contents("C:\Users\hp\Desktop\Projet-BI\Projet-BI\X_Sales.xlsx"), null, true),
+		    SalesOrder_Table = Source{[Item="SalesOrder",Kind="Table"]}[Data],
+		    #"Typage des colonnes" = Table.TransformColumnTypes(SalesOrder_Table,{{"Channel", type text}, {"SalesOrderLineKey", Int64.Type}, {"Sales Order", type text}, {"Sales Order Line", type text}})
+		in
+		    #"Typage des colonnes"
+	lineageTag: 80b8e616-452f-4679-b3f7-3e0e7eb7b81f
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

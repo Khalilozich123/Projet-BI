@@ -1,0 +1,281 @@
+table Fact_Sales
+	lineageTag: 025b8cb4-1e5e-4af3-9c4b-ec7403b11ea1
+
+	column SalesOrderLineKey
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 55fc3a8b-6897-49b1-b377-cf08092d3cdc
+		summarizeBy: count
+		sourceColumn: SalesOrderLineKey
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column ResellerKey
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 577da1aa-8159-4f62-8730-aa327b3700f0
+		summarizeBy: none
+		sourceColumn: ResellerKey
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column CustomerKey
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 3250332a-9068-495a-b60f-439b621e3025
+		summarizeBy: none
+		sourceColumn: CustomerKey
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column ProductKey
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 65461393-3399-4cdf-bb4f-c2a853156601
+		summarizeBy: none
+		sourceColumn: ProductKey
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column OrderDateKey
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: ad76ecda-3464-4ce2-8f1e-1033419b3e13
+		summarizeBy: none
+		sourceColumn: OrderDateKey
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column DueDateKey
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: f20b950c-7c5d-4fa9-9d78-49d557062128
+		summarizeBy: none
+		sourceColumn: DueDateKey
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = User
+
+	column ShipDateKey
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 4a5787e9-4d77-4abd-b8cd-bcb6328e6ed5
+		summarizeBy: none
+		sourceColumn: ShipDateKey
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = User
+
+	column SalesTerritoryKey
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 73924574-9da4-4b39-b17f-a031c194f757
+		summarizeBy: none
+		sourceColumn: SalesTerritoryKey
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Order Quantity'
+		dataType: int64
+		formatString: 0
+		lineageTag: e45f7682-92c3-440a-9be0-b91d8aabfe4a
+		summarizeBy: sum
+		sourceColumn: Order Quantity
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Unit Price'
+		dataType: decimal
+		formatString: \$#,0.###############;(\$#,0.###############);\$#,0.###############
+		lineageTag: eaa61167-a792-4ca8-86a3-3f4ff971e108
+		summarizeBy: sum
+		sourceColumn: Unit Price
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-US"}
+
+	column 'Extended Amount'
+		dataType: decimal
+		formatString: \$#,0.###############;(\$#,0.###############);\$#,0.###############
+		lineageTag: b97656c1-ebed-4d02-aa01-4bd29a29de47
+		summarizeBy: sum
+		sourceColumn: Extended Amount
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-US"}
+
+	column 'Unit Price Discount Pct'
+		dataType: double
+		lineageTag: 6d17b403-8fda-4814-ab93-4373c60dbdb6
+		summarizeBy: sum
+		sourceColumn: Unit Price Discount Pct
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column 'Product Standard Cost'
+		dataType: decimal
+		formatString: \$#,0.###############;(\$#,0.###############);\$#,0.###############
+		lineageTag: 846d817f-bd54-44d4-a4ee-4bb1613565f4
+		summarizeBy: sum
+		sourceColumn: Product Standard Cost
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-US"}
+
+	column 'Total Product Cost'
+		dataType: decimal
+		formatString: \$#,0.###############;(\$#,0.###############);\$#,0.###############
+		lineageTag: bf539a5d-c4c6-4f68-9dd1-06db17ac48ce
+		summarizeBy: sum
+		sourceColumn: Total Product Cost
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-US"}
+
+	column 'Sales Amount'
+		dataType: decimal
+		formatString: \$#,0.###############;(\$#,0.###############);\$#,0.###############
+		lineageTag: ea19c439-5976-4bdd-9754-db9684bb505e
+		summarizeBy: sum
+		sourceColumn: Sales Amount
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-US"}
+
+	column 'Real Discount %'
+		dataType: double
+		lineageTag: b6d6edc2-2eff-42a1-9e82-37e4a60843b5
+		summarizeBy: sum
+		sourceColumn: Real Discount %
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column OrderDate
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 9fe8f959-8f64-404c-8163-d75e64de6c07
+		summarizeBy: none
+		sourceColumn: OrderDate
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column DueDate
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: a81a4132-93a1-437e-8dcb-aff06f049117
+		summarizeBy: none
+		sourceColumn: DueDate
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column ShipDate
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: a7124a7c-21c0-49f3-b834-7952005dc705
+		summarizeBy: none
+		sourceColumn: ShipDate
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column 'Ship Lead Days'
+		dataType: int64
+		formatString: 0
+		lineageTag: 1574f941-be81-4a0a-8a3d-67ba9cde3b91
+		summarizeBy: sum
+		sourceColumn: Ship Lead Days
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Shipping Status'
+		dataType: string
+		lineageTag: bd2f299a-16fc-4324-a11e-03f9efcd73dc
+		summarizeBy: none
+		sourceColumn: Shipping Status
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Shipped Late'
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: f8376832-f887-4dd3-b6f9-6746b74e5440
+		summarizeBy: none
+		sourceColumn: Shipped Late
+
+		annotation SummarizationSetBy = Automatic
+
+	column Channel
+		dataType: string
+		lineageTag: b9d99349-9458-401c-94f5-eeba39dc090c
+		summarizeBy: none
+		sourceColumn: Channel
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Sales Order'
+		dataType: string
+		lineageTag: 646d7038-6b99-42ad-804f-8646297a600e
+		summarizeBy: none
+		sourceColumn: Sales Order
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Fact_Sales = m
+		mode: import
+		source =
+				let
+				    Source = Excel.Workbook(File.Contents("C:\Users\hp\Desktop\Projet-BI\Projet-BI\X_Sales.xlsx"), null, true),
+				    Sales_Table = Source{[Item="Sales",Kind="Table"]}[Data],
+				    #"Typage des colonnes" = Table.TransformColumnTypes(Sales_Table,{{"SalesOrderLineKey", Int64.Type}, {"ResellerKey", Int64.Type}, {"CustomerKey", Int64.Type}, {"ProductKey", Int64.Type}, {"OrderDateKey", Int64.Type}, {"DueDateKey", Int64.Type}, {"ShipDateKey", Int64.Type}, {"SalesTerritoryKey", Int64.Type}, {"Order Quantity", Int64.Type}, {"Unit Price", Currency.Type}, {"Extended Amount", Currency.Type}, {"Unit Price Discount Pct", Percentage.Type}, {"Product Standard Cost", Currency.Type}, {"Total Product Cost", Currency.Type}, {"Sales Amount", Currency.Type}}),
+				    #"Ajout Remise réelle %" = Table.AddColumn(#"Typage des colonnes", "Real Discount %", each if [Extended Amount] = 0 then null else Number.Round(1 - [Sales Amount] / [Extended Amount], 4), Percentage.Type),
+				    #"Ajout OrderDate" = Table.AddColumn(#"Ajout Remise réelle %", "OrderDate", each #date(Number.IntegerDivide([OrderDateKey], 10000), Number.Mod(Number.IntegerDivide([OrderDateKey], 100), 100), Number.Mod([OrderDateKey], 100)), type date),
+				    #"Ajout DueDate" = Table.AddColumn(#"Ajout OrderDate", "DueDate", each #date(Number.IntegerDivide([DueDateKey], 10000), Number.Mod(Number.IntegerDivide([DueDateKey], 100), 100), Number.Mod([DueDateKey], 100)), type date),
+				    #"Ajout ShipDate" = Table.AddColumn(#"Ajout DueDate", "ShipDate", each if [ShipDateKey] = null then null else #date(Number.IntegerDivide([ShipDateKey], 10000), Number.Mod(Number.IntegerDivide([ShipDateKey], 100), 100), Number.Mod([ShipDateKey], 100)), type date),
+				    #"Ajout Délai expédition (j)" = Table.AddColumn(#"Ajout ShipDate", "Ship Lead Days", each if [ShipDate] = null then null else Duration.Days([ShipDate] - [OrderDate]), Int64.Type),
+				    #"Ajout Statut expédition" = Table.AddColumn(#"Ajout Délai expédition (j)", "Shipping Status", each if [ShipDate] = null then "Non expédiée" else "Expédiée", type text),
+				    #"Ajout Retard" = Table.AddColumn(#"Ajout Statut expédition", "Shipped Late", each if [ShipDate] = null then null else [ShipDate] > [DueDate], type logical),
+				    #"Fusion Dim_SalesOrder" = Table.NestedJoin(#"Ajout Retard", {"SalesOrderLineKey"}, Dim_SalesOrder, {"SalesOrderLineKey"}, "Dim_SalesOrder", JoinKind.LeftOuter),
+				    #"Ajout Channel et Sales Order" = Table.ExpandTableColumn(#"Fusion Dim_SalesOrder", "Dim_SalesOrder", {"Channel", "Sales Order"}, {"Channel", "Sales Order"})
+				in
+				    #"Ajout Channel et Sales Order"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
