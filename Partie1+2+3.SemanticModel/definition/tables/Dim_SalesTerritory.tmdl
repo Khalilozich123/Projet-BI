@@ -26,8 +26,8 @@ table Dim_SalesTerritory
 
 	column Country
 		dataType: string
-		dataCategory: Country
 		lineageTag: 36ff3d16-9236-4cca-81bb-6b8359436aee
+		dataCategory: Country
 		summarizeBy: none
 		sourceColumn: Country
 

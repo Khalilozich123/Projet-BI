@@ -1,8 +1,8 @@
 {
-  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.8.0/schema.json",
   "name": "79468101a668fdf60531",
   "position": {
-    "x": 10.0,
+    "x": 10,
     "y": 246.67,
     "z": 3,
     "height": 226.67,
@@ -27,7 +27,8 @@
                 }
               },
               "queryRef": "Fact_Sales.Ship Lead Days",
-              "nativeQueryRef": "Ship Lead Days"
+              "nativeQueryRef": "Ship Lead Days",
+              "active": true
             }
           ]
         },

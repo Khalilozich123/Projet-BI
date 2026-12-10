@@ -1,8 +1,8 @@
 {
-  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.8.0/schema.json",
   "name": "69608ed1b8f7a689e1af",
   "position": {
-    "x": 10.0,
+    "x": 10,
     "y": 483.33,
     "z": 6,
     "height": 226.67,
@@ -27,7 +27,8 @@
                 }
               },
               "queryRef": "Fact_Sales.Channel",
-              "nativeQueryRef": "Channel"
+              "nativeQueryRef": "Channel",
+              "active": true
             }
           ]
         },

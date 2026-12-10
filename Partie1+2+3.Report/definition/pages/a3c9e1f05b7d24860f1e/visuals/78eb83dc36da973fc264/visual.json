@@ -1,9 +1,9 @@
 {
-  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.8.0/schema.json",
   "name": "78eb83dc36da973fc264",
   "position": {
     "x": 856.67,
-    "y": 10.0,
+    "y": 10,
     "z": 2,
     "height": 226.67,
     "width": 413.33,
@@ -27,7 +27,8 @@
                 }
               },
               "queryRef": "Dim_SalesTerritory.Group",
-              "nativeQueryRef": "Group"
+              "nativeQueryRef": "Group",
+              "active": true
             }
           ]
         },
