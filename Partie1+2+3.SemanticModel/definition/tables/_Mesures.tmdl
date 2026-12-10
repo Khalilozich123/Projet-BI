@@ -191,6 +191,21 @@ table _Mesures
 
 		annotation PBI_FormatHint = {"currencyCulture":"fr-MA"}
 
+	measure 'Couleur Croissance' = IF([Croissance CA %] < 0, "#D64545", "#2E7D32")
+		lineageTag: 6f1c2a9e-3b7d-4e51-9a0c-8d2f4b6e1a73
+
+	measure 'Nb Lignes Expédiées' = CALCULATE(COUNTROWS(Fact_Sales), NOT ISBLANK(Fact_Sales[ShipDate]))
+		formatString: #,0
+		lineageTag: 2b8e4d71-9c3a-4f6e-b1d5-7a0c9e3f5b82
+
+	measure '% Respect Échéance' =
+			DIVIDE(
+			    CALCULATE(COUNTROWS(Fact_Sales), NOT ISBLANK(Fact_Sales[ShipDate]), Fact_Sales[Shipped Late] = FALSE()),
+			    [Nb Lignes Expédiées]
+			)
+		formatString: 0.00\ %;-0.00\ %;0.00\ %
+		lineageTag: 8d3f1a6c-5e2b-4c97-a04d-1f6b8e2c9d35
+
 	column Column1
 		dataType: string
 		isHidden
