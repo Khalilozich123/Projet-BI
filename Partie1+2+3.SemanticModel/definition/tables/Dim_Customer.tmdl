@@ -61,6 +61,36 @@ table Dim_Customer
 
 		annotation SummarizationSetBy = Automatic
 
+	column 'Commandes à vie' = CALCULATE(DISTINCTCOUNT(Fact_Sales[Sales Order]))
+		dataType: int64
+		formatString: 0
+		lineageTag: 0f244b90-c62a-49fb-8bcf-f08c45af49ed
+		summarizeBy: none
+
+	column 'CA à vie' = CALCULATE(SUM(Fact_Sales[Sales Amount]))
+		dataType: decimal
+		formatString: \$#,0.00;(\$#,0.00);\$#,0.00
+		lineageTag: 6b194a52-e152-4c37-9338-c5fb98da03ac
+		summarizeBy: none
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-US"}
+
+	column 'Customer Segment' =
+			VAR CAClient = 'Dim_Customer'[CA à vie]
+			VAR NbCommandesClient = 'Dim_Customer'[Commandes à vie]
+			RETURN
+			    SWITCH(
+			        TRUE(),
+			        NbCommandesClient = 0, "Inactif",
+			        NbCommandesClient > 2 && CAClient >= 2511.26, "Champion fidèle",
+			        NbCommandesClient > 2, "Fidèle à développer",
+			        CAClient >= 2511.26, "Forte valeur à fidéliser",
+			        "Achat occasionnel"
+			    )
+		dataType: string
+		lineageTag: 36eb487e-9453-47c8-9dfe-5923b4c027dc
+		summarizeBy: none
+
 	partition Dim_Customer = m
 		mode: import
 		source =
