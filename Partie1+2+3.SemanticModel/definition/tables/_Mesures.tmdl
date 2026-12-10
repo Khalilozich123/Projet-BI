@@ -191,6 +191,65 @@ table _Mesures
 
 		annotation PBI_FormatHint = {"currencyCulture":"fr-MA"}
 
+	measure 'CA Internet' = CALCULATE([CA], KEEPFILTERS(Fact_Sales[Channel] = "Internet"))
+		formatString: \$#,0.00;(\$#,0.00);\$#,0.00
+		lineageTag: 0c164ca4-d78c-4b08-9672-590b1146cdcb
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-US"}
+
+	measure 'CA Reseller' = CALCULATE([CA], KEEPFILTERS(Fact_Sales[Channel] = "Reseller"))
+		formatString: \$#,0.00;(\$#,0.00);\$#,0.00
+		lineageTag: 928db166-d9d6-46aa-a465-3b0c844d9054
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-US"}
+
+	measure '% CA Top 20 clients Internet' =
+			VAR ClientsInternet =
+			    FILTER(
+			        ADDCOLUMNS(
+			            VALUES(Dim_Customer[CustomerKey]),
+			            "@CA", CALCULATE([CA], KEEPFILTERS(Fact_Sales[Channel] = "Internet"))
+			        ),
+			        NOT ISBLANK(Dim_Customer[CustomerKey])
+			            && Dim_Customer[CustomerKey] > 0
+			            && [@CA] > 0
+			    )
+			VAR NombreTop = ROUNDUP(COUNTROWS(ClientsInternet) * 0.2, 0)
+			VAR CATop = SUMX(TOPN(NombreTop, ClientsInternet, [@CA], DESC), [@CA])
+			VAR CATotal = CALCULATE(
+			    [CA],
+			    REMOVEFILTERS(Dim_Customer),
+			    Fact_Sales[CustomerKey] > 0,
+			    Fact_Sales[Channel] = "Internet"
+			)
+			RETURN DIVIDE(CATop, CATotal)
+		formatString: 0.00\ %;-0.00\ %;0.00\ %
+		lineageTag: c9f9ade6-33f4-41d2-a858-8fe1897ef1ed
+
+	measure 'Nouveaux Clients' =
+			VAR DatesVisibles = VALUES(Dim_Date[Date])
+			VAR ClientsCourants =
+			    FILTER(
+			        VALUES(Dim_Customer[CustomerKey]),
+			        NOT ISBLANK(Dim_Customer[CustomerKey])
+			            && Dim_Customer[CustomerKey] > 0
+			            && CALCULATE([CA]) > 0
+			    )
+			RETURN
+			    COUNTROWS(
+			        FILTER(
+			            ClientsCourants,
+			            VAR PremiereCommande = CALCULATE(MIN(Fact_Sales[OrderDate]), REMOVEFILTERS(Dim_Date))
+			            RETURN NOT ISBLANK(PremiereCommande) && CONTAINS(DatesVisibles, Dim_Date[Date], PremiereCommande)
+			        )
+			    )
+		formatString: 0
+		lineageTag: 77aa37e3-5a59-44ac-94dc-7c1da29ab190
+
+	measure 'Clients Récurrents' = [Clients Actifs] - [Nouveaux Clients]
+		formatString: 0
+		lineageTag: b4905e6f-97cf-4c81-a6ce-173b28a6ae75
+
 	column Column1
 		dataType: string
 		isHidden
