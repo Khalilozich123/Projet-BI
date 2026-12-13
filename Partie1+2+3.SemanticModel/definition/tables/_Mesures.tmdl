@@ -186,10 +186,10 @@ table _Mesures
 		lineageTag: d56efe05-b2af-4d82-bef2-b698cf276b65
 
 	measure 'Coût moyen' = DIVIDE([Coût], [Quantité])
-		formatString: #,0.###############\ "DH";-#,0.###############\ "DH";#,0.###############\ "DH"
+		formatString: \$#,0.00;(\$#,0.00);\$#,0.00
 		lineageTag: 185b0dd1-c5eb-4d99-86d8-af2475a717cf
 
-		annotation PBI_FormatHint = {"currencyCulture":"fr-MA"}
+		annotation PBI_FormatHint = {"currencyCulture":"en-US"}
 
 	measure 'Couleur Croissance' = IF([Croissance CA %] < 0, "#D64545", "#2E7D32")
 		lineageTag: 6f1c2a9e-3b7d-4e51-9a0c-8d2f4b6e1a73
