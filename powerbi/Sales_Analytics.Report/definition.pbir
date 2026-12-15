@@ -3,7 +3,7 @@
   "version": "4.0",
   "datasetReference": {
     "byPath": {
-      "path": "../Partie1+2+3.SemanticModel"
+      "path": "../Sales_Analytics.SemanticModel"
     }
   }
 }

@@ -1,0 +1,9 @@
+# Fichiers binaires : pas de diff ni de conversion de fin de ligne
+*.pbix binary
+*.abf  binary
+*.xlsx binary
+*.pdf  binary
+*.png  binary
+
+# Fichiers générés : masqués dans les diffs GitHub
+powerbi/**/StaticResources/** linguist-generated

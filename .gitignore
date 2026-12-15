@@ -1,3 +1,8 @@
+# Power BI : réglages propres à chaque poste / per-user settings
+**/.pbi/localSettings.json
+# NB : .pbi/cache.abf est versionné volontairement (le rapport s'ouvre avec ses données)
+#      .pbi/cache.abf is tracked on purpose (the report opens with its data)
+
 # Fichiers de verrouillage Office / Power BI
 ~$*
 *.tmp
@@ -11,3 +16,10 @@
 *.fls
 *.fdb_latexmk
 *.xdv
+
+# Système / éditeurs
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
