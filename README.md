@@ -79,11 +79,10 @@ The dashboards open filtered on FY2020. Set **Fiscal Year** to **All** to see th
     ├── en/, fr/           Data catalog and DAX measures
     ├── project/           Assignment brief and project plan
     ├── report/            Written report
-    ├── presentation/      Presentation script and explanations
     └── images/            Screenshots
 ```
 
-The report content, the written report and the presentation documents are in French.
+The report content and the written report are in French.
 
 ## Documentation
 

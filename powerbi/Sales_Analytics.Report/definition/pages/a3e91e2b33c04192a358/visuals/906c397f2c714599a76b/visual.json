@@ -23,11 +23,11 @@
                       "Entity": "Dim_Customer"
                     }
                   },
-                  "Property": "Customer"
+                  "Property": "Client"
                 }
               },
-              "queryRef": "Dim_Customer.Customer",
-              "nativeQueryRef": "Customer",
+              "queryRef": "Dim_Customer.Client",
+              "nativeQueryRef": "Client",
               "active": true
             }
           ]

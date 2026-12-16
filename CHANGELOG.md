@@ -5,7 +5,7 @@
 ### Added
 - README, data catalog and DAX measure reference, in English and French.
 - Contribution guide, changelog and `.gitattributes`.
-- Presentation script and explanation of Parts VI and VIII.
+- Written report completed: Parts III to IX, conclusion, figures and an Overleaf archive.
 
 ### Changed
 - Files organised into `data/`, `powerbi/` and `docs/`.
@@ -14,6 +14,9 @@
 
 ### Fixed
 - Removed the `linguisticSchemaSyncVersion` property from `report.json`, which stopped the report from opening in the April 2026 version of Power BI Desktop.
+- `Nb Produits Vendus` counts the products actually sold instead of the whole catalogue.
+- The table of products never sold is no longer empty.
+- Customer rankings no longer merge customers who share a name (new `Client` column).
 
 ## 2026-12-13
 - Dashboards open on FY2020, new colour theme, Azure Maps visual.

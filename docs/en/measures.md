@@ -45,7 +45,7 @@ CA Cumulé % =
 | `Quantité` | Units sold |
 | `Nb Commandes` | Distinct orders |
 | `Nb Lignes` | Order lines |
-| `Nb Produits Vendus` | Number of SKUs; see known limitations |
+| `Nb Produits Vendus` | Number of SKUs actually sold |
 | `Panier Moyen` | Revenue per order |
 | `Prix Moyen Pondéré` | Revenue per unit sold |
 | `Coût moyen` | Cost per unit sold |
@@ -62,7 +62,7 @@ Nb Commandes = DISTINCTCOUNT(Fact_Sales[Sales Order])
 
 Nb Lignes = COUNTROWS(Fact_Sales)
 
-Nb Produits Vendus = DISTINCTCOUNT(Dim_Product[SKU])
+Nb Produits Vendus = CALCULATE(DISTINCTCOUNT(Dim_Product[SKU]), Fact_Sales)
 
 Panier Moyen = DIVIDE([CA], [Nb Commandes])
 
@@ -252,6 +252,5 @@ CA sans date d'expédition = CALCULATE([CA], Fact_Sales[ShipDateKey] = BLANK())
 
 ## Known limitations
 
-- **`Nb Produits Vendus`** counts every SKU in the catalogue (295), not the products actually sold (266). It does not respond to year, channel or territory filters.
 - **`Croissance CA %`** shows 0% when no year is selected, because the prior period then covers all revenue. Select a fiscal year to read it.
 - **FY2020 ends on 15 June 2020**, so comparisons with FY2019 involve an incomplete year.

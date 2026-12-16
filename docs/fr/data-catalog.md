@@ -91,6 +91,7 @@ Clients particuliers (canal Internet). 1 ligne = 1 client ; 18 484 clients et le
 | `Country-Region` | Texte |  | Pays | Australia, Canada, France, Germany, United Kingdom, United States |
 | `Postal Code` | Texte |  | Code postal (texte : certains sont alphanumériques) | 30253 |
 | `Commandes à vie` | Entier | DAX | Nombre total de commandes du client | 3 |
+| `Client` | Texte | DAX | Nom du client, suivi de son identifiant s'il a un homonyme | Jordan Turner (AW00011420) |
 | `CA à vie` | Montant ($) | DAX | CA total du client | 2511.26 |
 | `Customer Segment` | Texte | DAX | Segment client (règles ci-dessous) | Champion fidèle |
 

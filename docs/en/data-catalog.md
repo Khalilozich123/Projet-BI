@@ -91,6 +91,7 @@ Individual customers (Internet channel). 1 row = 1 customer; 18,484 customers pl
 | `Country-Region` | Text |  | Country | Australia, Canada, France, Germany, United Kingdom, United States |
 | `Postal Code` | Text |  | Postal code (text: some are alphanumeric) | 30253 |
 | `Commandes à vie` | Integer | DAX | Customer's total number of orders | 3 |
+| `Client` | Text | DAX | Customer name, followed by the ID when the name is shared | Jordan Turner (AW00011420) |
 | `CA à vie` | Currency ($) | DAX | Customer's total revenue | 2511.26 |
 | `Customer Segment` | Text | DAX | Customer segment (rules below) | Champion fidèle |
 

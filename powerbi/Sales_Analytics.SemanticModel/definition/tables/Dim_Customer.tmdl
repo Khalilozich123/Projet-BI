@@ -91,6 +91,21 @@ table Dim_Customer
 		lineageTag: 36eb487e-9453-47c8-9dfe-5923b4c027dc
 		summarizeBy: none
 
+	column Client =
+			VAR NomClient = 'Dim_Customer'[Customer]
+			VAR NbHomonymes =
+			    COUNTROWS(
+			        FILTER(
+			            ALL('Dim_Customer'[CustomerKey], 'Dim_Customer'[Customer]),
+			            'Dim_Customer'[Customer] = NomClient
+			        )
+			    )
+			RETURN
+			    IF(NbHomonymes > 1, NomClient & " (" & 'Dim_Customer'[Customer ID] & ")", NomClient)
+		dataType: string
+		lineageTag: 5d0f3c1e-7a42-4b8e-9c65-2e1b8f7a6d34
+		summarizeBy: none
+
 	partition Dim_Customer = m
 		mode: import
 		source =

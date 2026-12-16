@@ -23,11 +23,11 @@
                       "Entity": "Dim_Customer"
                     }
                   },
-                  "Property": "Customer"
+                  "Property": "Client"
                 }
               },
-              "queryRef": "Dim_Customer.Customer",
-              "nativeQueryRef": "Customer",
+              "queryRef": "Dim_Customer.Client",
+              "nativeQueryRef": "Client",
               "active": true
             }
           ]
@@ -192,7 +192,7 @@
                 "Entity": "Dim_Customer"
               }
             },
-            "Property": "Customer"
+            "Property": "Client"
           }
         },
         "type": "TopN",
@@ -225,7 +225,7 @@
                               "Source": "d"
                             }
                           },
-                          "Property": "Customer"
+                          "Property": "Client"
                         },
                         "Name": "field"
                       }
@@ -269,7 +269,7 @@
                             "Source": "d"
                           }
                         },
-                        "Property": "Customer"
+                        "Property": "Client"
                       }
                     }
                   ],

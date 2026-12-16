@@ -24,10 +24,16 @@
 \usepackage{mdframed}
 \usepackage{caption}
 \usepackage{tabularx}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.17}
+\graphicspath{{images/}}
 \setlength{\emergencystretch}{3em}  % évite les débordements dus aux longs chemins
 
 % ── Colors ────────────────────────────────────────────────────────────────────
 \definecolor{airflowBlue}{RGB}{0, 114, 178}
+\definecolor{accentOrange}{RGB}{213, 94, 0}
 \definecolor{lightGray}{RGB}{245, 245, 245}
 \definecolor{codeGray}{RGB}{40, 44, 52}
 \definecolor{commentGreen}{RGB}{106, 153, 85}
@@ -59,8 +65,8 @@
 % ── Header / Footer ───────────────────────────────────────────────────────────
 \pagestyle{fancy}
 \fancyhf{}
-\fancyhead[L]{\small\textcolor{airflowBlue}{\textbf{Projet BI – Analyse des ventes avec Power BI}}}
-\fancyhead[R]{\small\textcolor{gray}{Khalil Hamimid – ID3}}
+\fancyhead[L]{\footnotesize\textcolor{airflowBlue}{\textbf{Projet BI – Analyse des ventes avec Power BI}}}
+\fancyhead[R]{\footnotesize\textcolor{gray}{Ait Oumakhir – Hamimid – Zakraoui – ID3}}
 \fancyfoot[C]{\thepage}
 \renewcommand{\headrulewidth}{0.4pt}
 \renewcommand{\footrulewidth}{0pt}
@@ -107,6 +113,28 @@
              {ô}{{\^o}}1 {É}{{\'E}}1 {«}{{\guillemotleft}}1 {»}{{\guillemotright}}1,
 }
 
+% Style pour les mesures DAX
+\lstdefinestyle{daxstyle}{
+    backgroundcolor=\color{lightGray},
+    basicstyle=\ttfamily\footnotesize\color{black},
+    keywordstyle=\color{airflowBlue}\bfseries,
+    commentstyle=\color{commentGreen},
+    stringstyle=\color{stringOrange},
+    morekeywords={SUM,DIVIDE,CALCULATE,DISTINCTCOUNT,COUNTROWS,AVERAGE,FILTER,VALUES,VAR,RETURN,IF,SWITCH,TRUE,FALSE,BLANK,ISBLANK,NOT,SUMX,ADDCOLUMNS,ALLSELECTED,SAMEPERIODLASTYEAR,TOTALYTD},
+    morecomment=[l]{//},
+    morestring=[b]",
+    breaklines=true,
+    frame=single,
+    rulecolor=\color{airflowBlue!50},
+    framesep=4pt,
+    xleftmargin=8pt,
+    xrightmargin=8pt,
+    showstringspaces=false,
+    captionpos=b,
+    literate={é}{{\'e}}1 {è}{{\`e}}1 {à}{{\`a}}1 {ç}{{\c{c}}}1 {ê}{{\^e}}1
+             {ô}{{\^o}}1 {û}{{\^u}}1 {É}{{\'E}}1 {«}{{\guillemotleft}}1 {»}{{\guillemotright}}1,
+}
+
 % ── TOC styling ───────────────────────────────────────────────────────────────
 \renewcommand{\cftsecfont}{\bfseries\color{airflowBlue}}
 \renewcommand{\cftsecpagefont}{\bfseries\color{airflowBlue}}
@@ -124,6 +152,9 @@
     roundcorner=4pt,
     innertopmargin=8pt,
     innerbottommargin=8pt,
+    skipabove=10pt,
+    skipbelow=8pt,
+    nobreak=true,
 ]{notebox}
 
 % ══════════════════════════════════════════════════════════════════════════════
@@ -165,11 +196,12 @@
     \vspace{4.5cm}
 
     \begin{tabular}{r l}
-        \textbf{Réalisé par :} & Khalil Hamimid \\[4pt]
-        % Ajoutez ici les autres membres du groupe :
-        % & Prénom Nom \\[4pt]
+        % Complétez les prénoms des autres membres du groupe :
+        \textbf{Réalisé par :} & Ait Oumakhir \\[4pt]
+                               & Khalil Hamimid \\[4pt]
+                               & Zakraoui \\[4pt]
         \textbf{Niveau :}      & ID3     \\[4pt]
-        \textbf{Encadré par :} & Pr. \ldots \\[4pt]
+        \textbf{Encadré par :} & Pr. Amar AMAKSSOUM \\[4pt]
     \end{tabular}
 
     \vfill
@@ -210,6 +242,35 @@ correspond à une partie du projet :
     \item \textbf{Partie IX} : tableaux de bord.
 \end{itemize}
 
+\subsection*{Organisation du rapport}
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabularx}{\textwidth}{>{\raggedright}p{1.6cm} X >{\raggedright\arraybackslash}p{3.4cm}}
+\toprule
+\textbf{Partie} & \textbf{Contenu} & \textbf{Questions} \\
+\midrule
+I & Importation et préparation des données & Q1 à Q10 \\
+II & Modélisation décisionnelle & Q11 à Q20 \\
+III & Indicateurs DAX & Q21 à Q41 \\
+IV & Performance commerciale et financière & Q42 à Q51 \\
+V & Produits et rentabilité & Q52 à Q62 \\
+VI & Analyse géographique et territoriale & Q63 à Q71 \\
+VII & Clients et revendeurs & Q72 à Q82 \\
+VIII & Performance logistique & Q83 à Q91 \\
+IX & Tableaux de bord décisionnels & 5 pages \\
+\bottomrule
+\end{tabularx}
+\caption{Parties du rapport et questions traitées}
+\end{table}
+
+\begin{notebox}
+\textbf{En bref :} le chiffre d'affaires a plus que doublé en deux ans, mais la rentabilité
+repose presque entièrement sur Internet : ce canal fait 27\,\% des ventes et 96\,\% de la marge
+brute. Les ventes aux revendeurs ne rapportent que 0,6\,\% de marge.
+\end{notebox}
+
 % ══════════════════════════════════════════════════════════════════════════════
 \section{Préparation des données avec Power Query (ETL)}
 
@@ -239,7 +300,7 @@ Power Query génère pour chaque table les deux premières étapes suivantes (ex
 table des ventes) :
 
 \begin{lstlisting}[style=mstyle]
-Source = Excel.Workbook(File.Contents("C:\Users\HP ZBOOK\Desktop\Projects\BI\X_Sales.xlsx"), null, true),
+Source = Excel.Workbook(File.Contents("C:\Projet-BI\data\raw\X_Sales.xlsx"), null, true),
 Sales_Table = Source{[Item="Sales",Kind="Table"]}[Data]
 \end{lstlisting}
 
@@ -260,7 +321,7 @@ suivant résume le rôle de chaque table.
 \begin{table}[H]
 \centering
 \small
-\begin{tabularx}{\textwidth}{>{\raggedright}p{3.1cm} X X r}
+\begin{tabularx}{\textwidth}{>{\raggedright}p{3.7cm} X X r}
 \toprule
 \textbf{Table} & \textbf{Rôle} & \textbf{Une ligne =} & \textbf{Lignes} \\
 \midrule
@@ -295,7 +356,7 @@ Quelques remarques importantes :
 \begin{table}[H]
 \centering
 \small
-\begin{tabularx}{\textwidth}{>{\raggedright}p{3.1cm} X}
+\begin{tabularx}{\textwidth}{>{\raggedright}p{3.7cm} X}
 \toprule
 \textbf{Table} & \textbf{Attributs (type) – signification} \\
 \midrule
@@ -765,6 +826,1803 @@ Les données sont propres (aucune erreur, aucun doublon de clé) et aucune ligne
 \end{notebox}
 
 % ══════════════════════════════════════════════════════════════════════════════
-% \section{Modélisation des données}   % Partie II (à rédiger)
+\newpage
+\section{Modélisation décisionnelle}
+
+Cette partie transforme les sept tables préparées en un \textbf{modèle en étoile} : une
+table de faits au centre, entourée de dimensions qui la filtrent. C'est ce modèle qui
+rend les mesures DAX simples et les analyses fiables.
+
+% ──────────────────────────────────────────────────────────────────────────────
+\subsection{Q11 – Processus métiers}
+
+Le jeu de données décrit un \textbf{seul processus métier : la vente}, que l'on peut
+regarder sous trois angles :
+
+\begin{itemize}[leftmargin=*]
+    \item \textbf{Vente Internet} : un client particulier passe commande
+    (\texttt{CustomerKey} renseigné, \texttt{ResellerKey = -1}).
+    \item \textbf{Vente Reseller} : un revendeur passe commande (\texttt{ResellerKey}
+    renseigné, \texttt{CustomerKey = -1}). C'est le seul canal où il y a des remises.
+    \item \textbf{Cycle commande $\rightarrow$ échéance $\rightarrow$ expédition} : les
+    trois dates de chaque ligne (\texttt{OrderDate}, \texttt{DueDate}, \texttt{ShipDate})
+    servent à l'analyse logistique.
+\end{itemize}
+
+\begin{notebox}
+\textbf{Pourquoi un seul processus ?} Les deux canaux ont les mêmes mesures (quantité,
+prix, coût, montant) et la même granularité (une ligne de commande). Le canal est donc un
+\textbf{attribut d'analyse}, et non un processus séparé : une seule table de faits suffit.
+\end{notebox}
+
+% ──────────────────────────────────────────────────────────────────────────────
+\subsection{Q12 – Table de faits et tables de dimensions}
+
+\textbf{Table de faits :} \texttt{Fact\_Sales}. Une ligne correspond à une ligne de
+commande (121\,253 lignes). Elle contient les mesures numériques : \texttt{Order Quantity},
+\texttt{Unit Price}, \texttt{Extended Amount}, \texttt{Product Standard Cost},
+\texttt{Total Product Cost} et \texttt{Sales Amount}.
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabularx}{\textwidth}{>{\raggedright}p{3.6cm} X r}
+\toprule
+\textbf{Dimension} & \textbf{Une ligne =} & \textbf{Lignes} \\
+\midrule
+\texttt{Dim\_Product} & une version de produit (historique des prix) & 397 \\
+\texttt{Dim\_Customer} & un client Internet & 18\,485 \\
+\texttt{Dim\_Reseller} & un revendeur & 702 \\
+\texttt{Dim\_SalesTerritory} & une région commerciale & 11 \\
+\texttt{Dim\_Date} & un jour du calendrier fiscal & 1\,461 \\
+\texttt{Dim\_SalesOrder} & une ligne de commande & 121\,253 \\
+\bottomrule
+\end{tabularx}
+\caption{Tables de dimensions}
+\end{table}
+
+\texttt{Dim\_SalesOrder} a exactement autant de lignes que la table de faits (relation
+1-1). Ce n'est pas une vraie dimension : c'est une \textbf{dimension dégénérée}, dont les
+attributs (\texttt{Channel}, \texttt{Sales Order}) ont leur place dans la table de faits
+(voir Q15).
+
+% ──────────────────────────────────────────────────────────────────────────────
+\subsection{Q13 – Clés primaires et clés étrangères}
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabularx}{\textwidth}{>{\raggedright}p{3.6cm} >{\raggedright}p{3.6cm} X}
+\toprule
+\textbf{Table} & \textbf{Clé primaire} & \textbf{Clés étrangères} \\
+\midrule
+\texttt{Fact\_Sales} & \texttt{SalesOrderLineKey} &
+\texttt{ProductKey}, \texttt{CustomerKey}, \texttt{ResellerKey},
+\texttt{SalesTerritoryKey}, \texttt{OrderDateKey}, \texttt{DueDateKey},
+\texttt{ShipDateKey} \\
+\texttt{Dim\_Product} & \texttt{ProductKey} & — \\
+\texttt{Dim\_Customer} & \texttt{CustomerKey} & — \\
+\texttt{Dim\_Reseller} & \texttt{ResellerKey} & — \\
+\texttt{Dim\_SalesTerritory} & \texttt{SalesTerritoryKey} & — \\
+\texttt{Dim\_Date} & \texttt{DateKey} & — \\
+\bottomrule
+\end{tabularx}
+\caption{Clés primaires et clés étrangères}
+\end{table}
+
+\begin{itemize}[leftmargin=*]
+    \item Les \textbf{trois clés de date} de la table de faits pointent vers la même clé
+    \texttt{Dim\_Date[DateKey]} : \texttt{Dim\_Date} est une dimension à \textbf{rôles
+    multiples} (date de commande, d'échéance et d'expédition).
+    \item Les clés \texttt{-1} pointent vers les lignes \texttt{[Not Applicable]} de
+    \texttt{Dim\_Customer} et \texttt{Dim\_Reseller}.
+\end{itemize}
+
+% ──────────────────────────────────────────────────────────────────────────────
+\subsection{Q14 – Intégrité référentielle}
+
+L'intégrité référentielle est respectée si chaque clé étrangère de la table de faits
+existe dans sa dimension. Une clé sans correspondance est dite \textbf{orpheline} : la
+vente concernée ne pourrait pas être rattachée à un produit, un client ou une date.
+
+Le contrôle a été fait sur le modèle chargé, avec une requête DAX (vue \textbf{DAX query
+view} de Power BI) qui compte, pour chaque relation, les lignes de ventes sans
+correspondance :
+
+\begin{lstlisting}[style=mstyle]
+EVALUATE ROW(
+  "Produit",    COUNTROWS(FILTER(Fact_Sales, ISBLANK(RELATED(Dim_Product[ProductKey])))),
+  "Client",     COUNTROWS(FILTER(Fact_Sales, ISBLANK(RELATED(Dim_Customer[CustomerKey])))),
+  "Revendeur",  COUNTROWS(FILTER(Fact_Sales, ISBLANK(RELATED(Dim_Reseller[ResellerKey])))),
+  "Territoire", COUNTROWS(FILTER(Fact_Sales, ISBLANK(RELATED(Dim_SalesTerritory[SalesTerritoryKey])))),
+  "Date",       COUNTROWS(FILTER(Fact_Sales, ISBLANK(RELATED(Dim_Date[DateKey])))))
+\end{lstlisting}
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabularx}{0.85\textwidth}{X r}
+\toprule
+\textbf{Clé étrangère contrôlée} & \textbf{Lignes orphelines} \\
+\midrule
+\texttt{ProductKey} $\rightarrow$ \texttt{Dim\_Product} & 0 \\
+\texttt{CustomerKey} $\rightarrow$ \texttt{Dim\_Customer} & 0 \\
+\texttt{ResellerKey} $\rightarrow$ \texttt{Dim\_Reseller} & 0 \\
+\texttt{SalesTerritoryKey} $\rightarrow$ \texttt{Dim\_SalesTerritory} & 0 \\
+\texttt{OrderDateKey} $\rightarrow$ \texttt{Dim\_Date} & 0 \\
+\bottomrule
+\end{tabularx}
+\caption{Résultat du contrôle d'intégrité référentielle}
+\end{table}
+
+\textbf{Résultat :} aucune clé orpheline. Deux cas particuliers ne sont pas des
+anomalies :
+\begin{itemize}[leftmargin=*]
+    \item les clés \texttt{-1} sont valides, grâce aux lignes \texttt{[Not Applicable]}
+    des dimensions ;
+    \item les 2\,113 \texttt{ShipDateKey} vides ne sont pas des orphelines : une valeur
+    vide n'est pas une clé fausse, c'est une commande pas encore expédiée (Partie I, Q9).
+\end{itemize}
+
+% ──────────────────────────────────────────────────────────────────────────────
+\subsection{Q15 – Conception du modèle en étoile}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+    dim/.style={draw=airflowBlue, fill=airflowBlue!8, rounded corners=3pt,
+                minimum width=3.7cm, minimum height=1cm, font=\ttfamily\small},
+    fact/.style={draw=airflowBlue, very thick, fill=airflowBlue!20, rounded corners=3pt,
+                 minimum width=4.4cm, minimum height=1.8cm, align=center, font=\small},
+    rel/.style={-{Stealth[length=2.5mm]}, thick, airflowBlue},
+    inact/.style={-{Stealth[length=2.5mm]}, thick, dashed, airflowBlue}]
+  \node[fact] (f) at (0,0) {\texttt{Fact\_Sales}\\ {\footnotesize +\texttt{Channel}, \texttt{Sales Order}}};
+  \node[dim] (d) at (0,3.2) {Dim\_Date};
+  \node[dim] (c) at (-5.4,1.3) {Dim\_Customer};
+  \node[dim] (r) at (-5.4,-1.3) {Dim\_Reseller};
+  \node[dim] (p) at (5.4,1.3) {Dim\_Product};
+  \node[dim] (t) at (5.4,-1.3) {Dim\_SalesTerritory};
+  \draw[rel] (c.east) -- (f.west |- 0,0.45);
+  \draw[rel] (r.east) -- (f.west |- 0,-0.45);
+  \draw[rel] (p.west) -- (f.east |- 0,0.45);
+  \draw[rel] (t.west) -- (f.east |- 0,-0.45);
+  \draw[rel]   ([xshift=-10mm]d.south) -- node[left]  {\scriptsize Order} ([xshift=-10mm]f.north);
+  \draw[inact] (d.south) -- node[right] {\scriptsize Due} (f.north);
+  \draw[inact] ([xshift=13mm]d.south) -- node[right] {\scriptsize Ship} ([xshift=13mm]f.north);
+\end{tikzpicture}
+\caption{Modèle en étoile (trait plein : relation active ; pointillés : relation inactive)}
+\end{figure}
+
+% Capture de la vue Model de Power BI (à ajouter si disponible) :
+% \begin{figure}[H]
+%     \centering
+%     \includegraphics[width=0.95\textwidth]{Screenshot_modele.png}
+%     \caption{Vue Model de Power BI}
+% \end{figure}
+
+\textbf{Choix de conception :}
+\begin{itemize}[leftmargin=*]
+    \item \textbf{\texttt{Dim\_SalesOrder} est fusionnée dans \texttt{Fact\_Sales}.} Les
+    colonnes \texttt{Channel} et \texttt{Sales Order} sont ajoutées à la table de faits
+    avec \textbf{Merge Queries}, puis le chargement de \texttt{Dim\_SalesOrder} est
+    désactivé (\emph{Enable load} décoché). On évite ainsi une relation 1-1 inutile.
+    \item Le modèle contient \textbf{une table de faits et cinq dimensions}, sans lien
+    entre les dimensions.
+    \item Les \textbf{clés techniques sont masquées} dans la vue Rapport : on filtre par
+    les attributs des dimensions, jamais par les clés.
+\end{itemize}
+
+Les deux étapes ajoutées à la fin de la requête \texttt{Fact\_Sales} :
+
+\begin{lstlisting}[style=mstyle]
+#"Fusion Dim_SalesOrder" = Table.NestedJoin(#"Ajout Retard", {"SalesOrderLineKey"},
+    Dim_SalesOrder, {"SalesOrderLineKey"}, "Dim_SalesOrder", JoinKind.LeftOuter),
+#"Ajout Channel et Sales Order" = Table.ExpandTableColumn(#"Fusion Dim_SalesOrder",
+    "Dim_SalesOrder", {"Channel", "Sales Order"}, {"Channel", "Sales Order"})
+\end{lstlisting}
+
+Après la fusion, la table de faits compte toujours 121\,253 lignes, 31\,455 commandes et
+un chiffre d'affaires de 109\,809\,274,20~\$ : la fusion n'a ni ajouté ni perdu de ligne.
+
+% ──────────────────────────────────────────────────────────────────────────────
+\subsection{Q16 – Relations, cardinalités et sens de filtrage}
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabularx}{\textwidth}{>{\raggedright}X >{\raggedright}p{3.2cm} c c c}
+\toprule
+\textbf{Dimension (côté 1)} & \textbf{Faits (côté *)} & \textbf{Cardinalité} & \textbf{Filtrage} & \textbf{État} \\
+\midrule
+\texttt{Dim\_Product[ProductKey]} & \texttt{ProductKey} & 1 $\rightarrow$ * & unique & Active \\
+\texttt{Dim\_Customer[CustomerKey]} & \texttt{CustomerKey} & 1 $\rightarrow$ * & unique & Active \\
+\texttt{Dim\_Reseller[ResellerKey]} & \texttt{ResellerKey} & 1 $\rightarrow$ * & unique & Active \\
+\texttt{Dim\_SalesTerritory [SalesTerritoryKey]} & \texttt{SalesTerritoryKey} & 1 $\rightarrow$ * & unique & Active \\
+\texttt{Dim\_Date[DateKey]} & \texttt{OrderDateKey} & 1 $\rightarrow$ * & unique & Active \\
+\texttt{Dim\_Date[DateKey]} & \texttt{DueDateKey} & 1 $\rightarrow$ * & unique & Inactive \\
+\texttt{Dim\_Date[DateKey]} & \texttt{ShipDateKey} & 1 $\rightarrow$ * & unique & Inactive \\
+\bottomrule
+\end{tabularx}
+\caption{Les sept relations du modèle}
+\end{table}
+
+\begin{itemize}[leftmargin=*]
+    \item \textbf{Cardinalité 1 $\rightarrow$ *} : une ligne de dimension (un produit, un
+    client, un jour) correspond à plusieurs lignes de ventes.
+    \item \textbf{Filtrage unique}, de la dimension vers les faits : un filtre posé sur
+    une dimension filtre les ventes, et jamais l'inverse. Le modèle reste sans ambiguïté
+    et les calculs sont plus rapides.
+    \item \textbf{Une seule relation active} est possible entre deux tables. La date de
+    commande est la date principale des analyses ; les deux autres relations vers
+    \texttt{Dim\_Date} sont inactives et utilisées à la demande (Q18).
+\end{itemize}
+
+% ──────────────────────────────────────────────────────────────────────────────
+\subsection{Q17 – Dimension Date et hiérarchie fiscale}
+
+\texttt{Dim\_Date} a été configurée en quatre étapes :
+
+\begin{enumerate}[leftmargin=*]
+    \item \textbf{Marquage comme table de dates} (clic droit sur la table $\rightarrow$
+    \emph{Mark as date table}, colonne \texttt{Date}).
+    \item \textbf{Ajout de colonnes calculées} pour l'ordre fiscal, où juillet est le
+    mois n°1 :
+\begin{lstlisting}[style=mstyle]
+Fiscal Month Number   = MOD(MONTH('Dim_Date'[Date]) - 7, 12) + 1
+Fiscal Quarter Number = ROUNDUP('Dim_Date'[Fiscal Month Number] / 3, 0)
+Month Name            = FORMAT('Dim_Date'[Date], "MMM")
+\end{lstlisting}
+    \item \textbf{Tri des colonnes} (\emph{Sort by column}) : \texttt{Month} est triée par
+    \texttt{MonthKey} et \texttt{Month Name} par \texttt{Fiscal Month Number}. Sans ce
+    tri, les mois s'afficheraient par ordre alphabétique.
+    \item \textbf{Création de la hiérarchie fiscale} :
+    \texttt{Fiscal Year} $\rightarrow$ \texttt{Fiscal Quarter} $\rightarrow$
+    \texttt{Month} $\rightarrow$ \texttt{Date}.
+\end{enumerate}
+
+\begin{notebox}
+\textbf{Pourquoi ?} Sans table de dates marquée, les fonctions d'intelligence temporelle
+de la Partie III (année précédente, cumul annuel fiscal) ne fonctionnent pas
+correctement. La hiérarchie permet de descendre de l'année au jour dans les visuels
+(\emph{drill-down}).
+\end{notebox}
+
+% ──────────────────────────────────────────────────────────────────────────────
+\subsection{Q18 – Dates d'échéance et d'expédition}
+
+Les relations inactives sont activées dans une mesure avec la fonction
+\texttt{USERELATIONSHIP}. Les mesures sont rangées dans une table dédiée,
+\texttt{\_Mesures} :
+
+\begin{lstlisting}[style=mstyle]
+CA = SUM(Fact_Sales[Sales Amount])
+
+CA par date de commande = [CA]
+
+CA par date d'échéance =
+    CALCULATE([CA], USERELATIONSHIP('Dim_Date'[DateKey], 'Fact_Sales'[DueDateKey]))
+
+CA par date d'expédition =
+    CALCULATE([CA], USERELATIONSHIP('Dim_Date'[DateKey], 'Fact_Sales'[ShipDateKey]))
+
+CA sans date d'expédition =
+    CALCULATE([CA], Fact_Sales[ShipDateKey] = BLANK())
+\end{lstlisting}
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabularx}{\textwidth}{X r r r}
+\toprule
+\textbf{Année fiscale} & \textbf{Par commande} & \textbf{Par échéance} & \textbf{Par expédition} \\
+\midrule
+FY2018 & 23\,860\,891~\$ & 23\,348\,493~\$ & 23\,482\,329~\$ \\
+FY2019 & 34\,070\,109~\$ & 33\,636\,169~\$ & 33\,886\,063~\$ \\
+FY2020 & 51\,878\,275~\$ & 52\,824\,613~\$ & 51\,159\,809~\$ \\
+Sans date d'expédition & — & — & 1\,281\,073~\$ \\
+\midrule
+\textbf{Total} & \textbf{109\,809\,274~\$} & \textbf{109\,809\,274~\$} & \textbf{109\,809\,274~\$} \\
+\bottomrule
+\end{tabularx}
+\caption{Le même chiffre d'affaires vu selon les trois dates}
+\end{table}
+
+Le total est le même dans les trois colonnes : seule la répartition par année change,
+car une commande passée fin juin est expédiée et arrive à échéance en juillet, donc dans
+l'année fiscale suivante. Les 1\,281\,073~\$ sans date d'expédition correspondent aux
+2\,113 lignes pas encore expédiées (Partie I, Q9).
+
+% ──────────────────────────────────────────────────────────────────────────────
+\subsection{Q19 – Hiérarchies produits et territoires}
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabularx}{\textwidth}{>{\raggedright}p{3.6cm} >{\raggedright}p{3.6cm} X}
+\toprule
+\textbf{Table} & \textbf{Hiérarchie} & \textbf{Niveaux} \\
+\midrule
+\texttt{Dim\_Product} & Hiérarchie Produit &
+Category $\rightarrow$ Subcategory $\rightarrow$ Model $\rightarrow$ Product \\
+\texttt{Dim\_SalesTerritory} & Hiérarchie Territoire &
+Group $\rightarrow$ Country $\rightarrow$ Region \\
+\texttt{Dim\_Date} & Hiérarchie Fiscale &
+Fiscal Year $\rightarrow$ Fiscal Quarter $\rightarrow$ Month $\rightarrow$ Date \\
+\bottomrule
+\end{tabularx}
+\caption{Les trois hiérarchies du modèle}
+\end{table}
+
+Une hiérarchie se crée par clic droit sur la colonne du niveau le plus haut
+$\rightarrow$ \textbf{Create hierarchy}, puis en ajoutant les autres niveaux dans
+l'ordre. Elle permet à l'utilisateur de passer d'une vue globale (catégorie, groupe de
+pays) à une vue détaillée (produit, région) dans le même visuel.
+
+% ──────────────────────────────────────────────────────────────────────────────
+\subsection{Q20 – Justification du modèle final}
+
+Le modèle final est un \textbf{schéma en étoile} : la table de faits \texttt{Fact\_Sales}
+au centre, et cinq dimensions (\texttt{Dim\_Date}, \texttt{Dim\_Product},
+\texttt{Dim\_Customer}, \texttt{Dim\_Reseller}, \texttt{Dim\_SalesTerritory}) reliées par
+sept relations 1 $\rightarrow$ * à filtrage unique.
+
+\textbf{Pourquoi ce modèle ?}
+\begin{itemize}[leftmargin=*]
+    \item \textbf{Simplicité} : chaque question métier se lit directement (« quel chiffre
+    d'affaires, par produit, par territoire, par mois ? »). Les mesures DAX restent
+    courtes.
+    \item \textbf{Fiabilité} : le filtrage va toujours de la dimension vers les faits. Il
+    n'y a qu'un seul chemin entre deux tables, donc aucun résultat ambigu.
+    \item \textbf{Performance} : les dimensions sont petites et la table de faits ne
+    contient que des clés et des nombres, ce que le moteur de Power BI compresse très
+    bien.
+    \item \textbf{Souplesse} : la dimension Date à rôles multiples permet d'analyser les
+    ventes par date de commande, d'échéance ou d'expédition sans dupliquer la table.
+\end{itemize}
+
+\begin{notebox}
+\textbf{Bilan de la Partie II :} le modèle en étoile est en place et vérifié. Il conserve
+les 121\,253 lignes de ventes et le chiffre d'affaires de 109\,809\,274,20~\$, sans aucune
+clé orpheline. Les trois hiérarchies, la table de dates fiscale et la table
+\texttt{\_Mesures} sont prêtes pour la Partie III, qui portera sur les indicateurs DAX
+(marge, quantités, panier moyen, croissance, cumul annuel).
+\end{notebox}
+
+% ══════════════════════════════════════════════════════════════════════════════
+\newpage
+\section{Indicateurs de performance avec DAX}
+
+Cette partie crée les 21 indicateurs demandés (Q21 à Q41). Toutes les mesures sont rangées
+dans la table \texttt{\_Mesures}. Elles s'appuient les unes sur les autres : par exemple, le
+taux de marge réutilise la marge brute, qui réutilise le chiffre d'affaires. Une correction
+faite sur une mesure de base se répercute donc partout.
+
+Les résultats ci-dessous portent sur \textbf{toute la période} (du 01/07/2017 au 15/06/2020),
+sauf mention contraire.
+
+% ──────────────────────────────────────────────────────────────────────────────
+\subsection{Q21 à Q24 – Ventes et rentabilité}
+
+\begin{lstlisting}[style=daxstyle]
+CA          = SUM(Fact_Sales[Sales Amount])
+Coût        = SUM(Fact_Sales[Total Product Cost])
+Marge Brute = [CA] - [Coût]
+Taux Marge  = DIVIDE([Marge Brute], [CA])
+\end{lstlisting}
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabularx}{\textwidth}{c >{\raggedright}p{3.1cm} X r}
+\toprule
+\textbf{N°} & \textbf{Indicateur} & \textbf{Définition et sens métier} & \textbf{Résultat} \\
+\midrule
+21 & Chiffre d'affaires & Montant facturé après remise : ce que l'entreprise vend. & 109\,809\,274~\$ \\
+22 & Coût des produits & Quantité $\times$ coût standard : ce que les produits vendus ont coûté. & 97\,257\,908~\$ \\
+23 & Marge brute & CA moins coût : ce que les ventes rapportent. & 12\,551\,366~\$ \\
+24 & Taux de marge brute & Part du CA conservée en marge : mesure la rentabilité. & 11,43\,\% \\
+\bottomrule
+\end{tabularx}
+\caption{Indicateurs de ventes et de rentabilité}
+\end{table}
+
+\begin{notebox}
+\textbf{Pourquoi \texttt{DIVIDE} et non « / » ?} \texttt{DIVIDE} renvoie une valeur vide si
+le dénominateur est nul. Avec « / », un produit sans vente afficherait une erreur.
+\end{notebox}
+
+% ──────────────────────────────────────────────────────────────────────────────
+\subsection{Q25 à Q30 – Volumes et acteurs}
+
+\begin{lstlisting}[style=daxstyle]
+Quantité           = SUM(Fact_Sales[Order Quantity])
+Nb Commandes       = DISTINCTCOUNT(Fact_Sales[Sales Order])
+Nb Lignes          = COUNTROWS(Fact_Sales)
+Nb Produits Vendus = CALCULATE(DISTINCTCOUNT(Dim_Product[SKU]), Fact_Sales)
+
+Clients Actifs =
+    CALCULATE(DISTINCTCOUNT(Fact_Sales[CustomerKey]), Fact_Sales[CustomerKey] <> -1)
+
+Revendeurs Actifs =
+    CALCULATE(DISTINCTCOUNT(Fact_Sales[ResellerKey]), Fact_Sales[ResellerKey] <> -1)
+\end{lstlisting}
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabularx}{\textwidth}{c >{\raggedright}p{3.1cm} X r}
+\toprule
+\textbf{N°} & \textbf{Indicateur} & \textbf{Définition et sens métier} & \textbf{Résultat} \\
+\midrule
+25 & Quantité vendue & Nombre d'unités vendues. & 274\,776 \\
+26 & Commandes & Nombre de numéros de commande distincts. & 31\,455 \\
+27 & Lignes de commande & Une ligne = un produit dans une commande. & 121\,253 \\
+28 & Produits distincts & Nombre de SKU réellement vendus. & 266 sur 295 \\
+29 & Clients actifs & Clients ayant acheté au moins une fois, hors clé $-1$. & 18\,484 \\
+30 & Revendeurs actifs & Revendeurs ayant acheté au moins une fois, hors clé $-1$. & 635 sur 701 \\
+\bottomrule
+\end{tabularx}
+\caption{Indicateurs de volumes et d'acteurs}
+\end{table}
+
+Les clés $-1$ sont exclues : sans ce filtre, le membre \texttt{[Not Applicable]} serait
+compté comme un client et comme un revendeur.
+
+\begin{notebox}
+\textbf{Pourquoi ajouter \texttt{Fact\_Sales} dans la mesure Q28 ?} Un filtre ne remonte pas de la table
+de faits vers la dimension. Sans cet argument, la mesure compterait tout le \textbf{catalogue} (295).
+Avec lui, elle compte seulement les \textbf{266 produits réellement vendus} et réagit aux filtres
+d'année, de canal et de territoire.
+
+On compte les SKU et non les \texttt{ProductKey} : un même produit possède plusieurs clés
+quand son prix a changé (350 clés vendues pour 266 produits).
+\end{notebox}
+
+% ──────────────────────────────────────────────────────────────────────────────
+\subsection{Q31 à Q34 – Moyennes}
+
+\begin{lstlisting}[style=daxstyle]
+Panier Moyen          = DIVIDE([CA], [Nb Commandes])
+Prix Moyen Pondéré    = DIVIDE([CA], [Quantité])
+Qté Moy / Commande    = DIVIDE([Quantité], [Nb Commandes])
+Marge Moy / Commande  = DIVIDE([Marge Brute], [Nb Commandes])
+\end{lstlisting}
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabularx}{\textwidth}{c >{\raggedright}p{3.6cm} X r}
+\toprule
+\textbf{N°} & \textbf{Indicateur} & \textbf{Définition et sens métier} & \textbf{Résultat} \\
+\midrule
+31 & Panier moyen & CA moyen d'une commande. & 3\,491,00~\$ \\
+32 & Prix moyen pondéré & CA par unité vendue. Les gros volumes pèsent plus. & 399,63~\$ \\
+33 & Quantité par commande & Nombre moyen d'unités par commande. & 8,74 \\
+34 & Marge par commande & Gain moyen d'une commande. & 399,03~\$ \\
+\bottomrule
+\end{tabularx}
+\caption{Indicateurs moyens}
+\end{table}
+
+\textbf{Attention à la lecture :} ces moyennes mélangent deux canaux très différents. Le
+panier moyen est de 1\,061~\$ sur Internet et de 21\,194~\$ pour les revendeurs. Il faut
+donc toujours les lire \textbf{par canal} (voir Q81).
+
+% ──────────────────────────────────────────────────────────────────────────────
+\subsection{Q35 à Q39 – Analyse temporelle et contribution}
+
+\begin{lstlisting}[style=daxstyle]
+CA N-1            = CALCULATE([CA], SAMEPERIODLASTYEAR(Dim_Date[Date]))
+Croissance CA %   = DIVIDE([CA] - [CA N-1], [CA N-1])
+Marge N-1         = CALCULATE([Marge Brute], SAMEPERIODLASTYEAR(Dim_Date[Date]))
+Croissance Marge % = DIVIDE([Marge Brute] - [Marge N-1], [Marge N-1])
+CA YTD Fiscal     = TOTALYTD([CA], Dim_Date[Date], "06-30")
+Contribution CA % = DIVIDE([CA], CALCULATE([CA], ALLSELECTED()))
+\end{lstlisting}
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabularx}{\textwidth}{c >{\raggedright}p{3.4cm} X}
+\toprule
+\textbf{N°} & \textbf{Indicateur} & \textbf{Définition et sens métier} \\
+\midrule
+35 & CA de l'année précédente & CA de la même période, un an plus tôt. Sert de référence. \\
+36 & Croissance du CA & Évolution du CA par rapport à N-1. \\
+37 & Croissance de la marge & Évolution de la marge par rapport à N-1. Comparée à Q36, elle dit si la croissance est rentable. \\
+38 & CA cumulé fiscal & CA depuis le 1\textsuperscript{er} juillet. Le paramètre \texttt{"06-30"} indique la fin de l'année fiscale. \\
+39 & Contribution au CA & Part d'un élément (produit, canal, pays) dans le CA de la sélection. \\
+\bottomrule
+\end{tabularx}
+\caption{Indicateurs temporels et de contribution}
+\end{table}
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabularx}{\textwidth}{X r r r r r}
+\toprule
+\textbf{Année} & \textbf{CA} & \textbf{CA N-1} & \textbf{Croiss. CA} & \textbf{Croiss. marge} & \textbf{Contribution} \\
+\midrule
+FY2018 & 23\,860\,891~\$ & — & — & — & 21,7\,\% \\
+FY2019 & 34\,070\,109~\$ & 23\,860\,891~\$ & +42,8\,\% & +22,1\,\% & 31,0\,\% \\
+FY2020 & 51\,878\,275~\$ & 34\,070\,109~\$ & +52,3\,\% & +56,6\,\% & 47,2\,\% \\
+\bottomrule
+\end{tabularx}
+\caption{Résultats des indicateurs temporels par année fiscale}
+\end{table}
+
+\begin{notebox}
+\textbf{Deux précautions :}
+\begin{itemize}[leftmargin=*]
+    \item La croissance se lit \textbf{par année}. Sans année sélectionnée, elle affiche
+    0\,\% : la période précédente couvre alors tout le CA.
+    \item FY2020 s'arrête au 15 juin. Comparée à la même période de FY2019 (du 1\textsuperscript{er}
+    juillet au 15 juin), la croissance est de \textbf{+57,7\,\%}, et non de +52,3\,\%.
+\end{itemize}
+\end{notebox}
+
+% ──────────────────────────────────────────────────────────────────────────────
+\subsection{Q40 et Q41 – Logistique}
+
+\begin{lstlisting}[style=daxstyle]
+Délai Expédition Moyen = AVERAGE(Fact_Sales[Ship Lead Days])
+
+% Commandes avec expédition complète =
+    VAR CommandesCompletes =
+        COUNTROWS(FILTER(VALUES(Fact_Sales[Sales Order]),
+            CALCULATE(COUNTROWS(Fact_Sales), Fact_Sales[ShipDate] = BLANK()) = 0))
+    RETURN DIVIDE(CommandesCompletes, [Nb Commandes])
+\end{lstlisting}
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabularx}{\textwidth}{c >{\raggedright}p{4cm} X r}
+\toprule
+\textbf{N°} & \textbf{Indicateur} & \textbf{Définition et sens métier} & \textbf{Résultat} \\
+\midrule
+40 & Délai moyen d'expédition & Jours entre commande et expédition, sur les lignes expédiées. & 7 jours \\
+41 & Commandes avec date d'expédition & Commandes dont toutes les lignes sont expédiées. & 98,37\,\% \\
+\bottomrule
+\end{tabularx}
+\caption{Indicateurs logistiques}
+\end{table}
+
+% ──────────────────────────────────────────────────────────────────────────────
+\subsection{Vérification des indicateurs}
+
+Les indicateurs ont été \textbf{recalculés directement à partir du fichier Excel}, en dehors
+de Power BI, puis comparés aux valeurs affichées dans le rapport.
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabularx}{\textwidth}{X r r c}
+\toprule
+\textbf{Indicateur} & \textbf{Power BI} & \textbf{Recalcul Excel} & \textbf{Accord} \\
+\midrule
+CA total & 109\,809\,274,20~\$ & 109\,809\,274,20~\$ & oui \\
+Marge brute totale & 12\,551\,366,25~\$ & 12\,551\,366,25~\$ & oui \\
+Quantité totale & 274\,776 & 274\,776 & oui \\
+Croissance du CA, FY2019 & 42,79\,\% & 42,79\,\% & oui \\
+Croissance du CA, FY2020 & 52,27\,\% & 52,27\,\% & oui \\
+Commandes avec ligne non expédiée & 1,63\,\% & 1,63\,\% & oui \\
+Produits distincts vendus, FY2020 & 183 & 183 & oui \\
+\bottomrule
+\end{tabularx}
+\caption{Comparaison entre Power BI et le fichier source}
+\end{table}
+
+Trois contrôles de cohérence complètent cette comparaison : le CA Internet et le CA Reseller
+redonnent le CA total ; le CA cumulé de FY2019 atteint 34\,070\,109~\$ fin juin, soit le CA
+de l'année ; les contributions des trois années totalisent 100\,\%.
+
+\begin{notebox}
+\textbf{Bilan de la Partie III :} les 21 indicateurs sont en place et vérifiés. Les parties suivantes les utilisent pour
+répondre aux questions métier.
+\end{notebox}
+
+% ══════════════════════════════════════════════════════════════════════════════
+\newpage
+\section{Performance commerciale et financière}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{page-commerciale.png}
+    \caption{Page d'analyse commerciale : CA, coût, marge, panier moyen et canaux}
+\end{figure}
+
+% ──────────────────────────────────────────────────────────────────────────────
+\subsection{Q42 – Évolution du CA et de la marge brute}
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabularx}{\textwidth}{X r r r r}
+\toprule
+\textbf{Trimestre fiscal} & \textbf{CA} & \textbf{Marge brute} & \textbf{Taux de marge} & \textbf{CA vs N-1} \\
+\midrule
+FY2018 T1 & 6\,005\,207~\$ & 960\,439~\$ & 16,0\,\% & — \\
+FY2018 T2 & 5\,923\,348~\$ & 920\,415~\$ & 15,5\,\% & — \\
+FY2018 T3 & 5\,965\,011~\$ & 912\,421~\$ & 15,3\,\% & — \\
+FY2018 T4 & 5\,967\,325~\$ & 242\,659~\$ & 4,1\,\% & — \\
+\textbf{FY2018} & \textbf{23\,860\,891~\$} & \textbf{3\,035\,934~\$} & \textbf{12,7\,\%} & — \\
+\midrule
+FY2019 T1 & 10\,192\,098~\$ & 873\,205~\$ & 8,6\,\% & +69,7\,\% \\
+FY2019 T2 & 8\,392\,458~\$ & 885\,374~\$ & 10,6\,\% & +41,7\,\% \\
+FY2019 T3 & 6\,769\,488~\$ & 824\,789~\$ & 12,2\,\% & +13,5\,\% \\
+FY2019 T4 & 8\,716\,064~\$ & 1\,124\,632~\$ & 12,9\,\% & +46,1\,\% \\
+\textbf{FY2019} & \textbf{34\,070\,109~\$} & \textbf{3\,708\,000~\$} & \textbf{10,9\,\%} & \textbf{+42,8\,\%} \\
+\midrule
+FY2020 T1 & 13\,864\,317~\$ & 512\,493~\$ & 3,7\,\% & +36,0\,\% \\
+FY2020 T2 & 13\,545\,240~\$ & 1\,813\,492~\$ & 13,4\,\% & +61,4\,\% \\
+FY2020 T3 & 11\,735\,066~\$ & 1\,936\,640~\$ & 16,5\,\% & +73,4\,\% \\
+FY2020 T4 (partiel) & 12\,733\,652~\$ & 1\,544\,807~\$ & 12,1\,\% & +46,1\,\% \\
+\textbf{FY2020 (partielle)} & \textbf{51\,878\,275~\$} & \textbf{5\,807\,433~\$} & \textbf{11,2\,\%} & \textbf{+52,3\,\%} \\
+\bottomrule
+\end{tabularx}
+\caption{CA et marge brute par trimestre et par année fiscale}
+\end{table}
+
+Le CA \textbf{fait plus que doubler en deux ans}. La marge brute progresse aussi (de 3,0 à
+5,8~M\$), mais le taux de marge passe de 12,7\,\% à 11,2\,\% : l'entreprise vend beaucoup plus,
+en gagnant un peu moins sur chaque dollar.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+    ybar stacked, bar width=6.2pt, width=\textwidth, height=7cm,
+    ymin=0, ymax=6, xmin=-0.8, xmax=35.8,
+    ylabel={CA mensuel (M\$)}, ymajorgrids, grid style={gray!20},
+    xtick={0,6,12,18,24,30,35},
+    xticklabels={juil. 17, janv. 18, juil. 18, janv. 19, juil. 19, janv. 20, juin 20},
+    axis lines*=left, tick align=outside,
+    legend style={at={(0.02,0.98)}, anchor=north west, draw=none, font=\small},
+    legend cell align=left]
+\addplot[fill=airflowBlue, draw=none] coordinates {(0,0.489)(1,1.538)(2,2.011)(3,0.000)(4,4.027)(5,0.000)(6,0.713)(7,3.356)(8,0.000)(9,0.883)(10,2.269)(11,1.002)(12,2.394)(13,3.601)(14,2.885)(15,1.802)(16,3.054)(17,2.185)(18,1.318)(19,2.385)(20,1.564)(21,1.865)(22,2.881)(23,1.988)(24,2.666)(25,4.213)(26,4.048)(27,2.282)(28,3.483)(29,3.511)(30,1.663)(31,2.699)(32,2.739)(33,2.207)(34,3.315)(35,3.416)};
+\addplot[fill=accentOrange, draw=none] coordinates {(0,0.934)(1,0.519)(2,0.513)(3,0.562)(4,0.738)(5,0.597)(6,0.615)(7,0.580)(8,0.701)(9,0.636)(10,0.691)(11,0.486)(12,0.546)(13,0.364)(14,0.402)(15,0.355)(16,0.557)(17,0.439)(18,0.530)(19,0.445)(20,0.528)(21,0.541)(22,0.579)(23,0.863)(24,0.847)(25,1.034)(26,1.057)(27,1.260)(28,1.669)(29,1.340)(30,1.573)(31,1.371)(32,1.691)(33,1.796)(34,1.951)(35,0.049)};
+\legend{Reseller, Internet}
+\end{axis}
+\end{tikzpicture}
+\caption{CA mensuel par canal. En octobre 2017, décembre 2017 et mars 2018, aucune commande
+de revendeur n'est enregistrée}
+\label{fig:camois}
+\end{figure}
+
+La figure~\ref{fig:camois} explique la forme en dents de scie de FY2018 : les revendeurs ne
+commandaient pas tous les mois, et chaque mois où ils commandent crée un pic.
+
+% ──────────────────────────────────────────────────────────────────────────────
+\subsection{Q43 – Année fiscale complète la plus performante}
+
+Seules FY2018 et FY2019 sont complètes. \textbf{FY2019 est la plus performante}, avec
+34,07~M\$ de CA (+42,8\,\%) et 3,71~M\$ de marge brute (+22,1\,\%). FY2018 garde toutefois un
+meilleur taux de marge (12,7\,\% contre 10,9\,\%).
+
+FY2020 dépasse déjà FY2019 alors qu'il lui manque quinze jours de ventes.
+
+% ──────────────────────────────────────────────────────────────────────────────
+\subsection{Q44 – Meilleurs mois et trimestres}
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabularx}{0.9\textwidth}{c X r r r}
+\toprule
+\textbf{Rang} & \textbf{Mois} & \textbf{CA} & \textbf{Marge brute} & \textbf{Taux} \\
+\midrule
+1 & Mai 2020 & 5\,265\,797~\$ & 781\,005~\$ & 14,8\,\% \\
+2 & Août 2019 & 5\,247\,165~\$ & 179\,535~\$ & 3,4\,\% \\
+3 & Novembre 2019 & 5\,151\,897~\$ & 708\,923~\$ & 13,8\,\% \\
+4 & Septembre 2019 & 5\,104\,088~\$ & 161\,411~\$ & 3,2\,\% \\
+5 & Décembre 2019 & 4\,851\,194~\$ & 585\,948~\$ & 12,1\,\% \\
+\bottomrule
+\end{tabularx}
+\caption{Les cinq meilleurs mois en chiffre d'affaires}
+\end{table}
+
+\begin{itemize}[leftmargin=*]
+    \item \textbf{Meilleur trimestre en CA :} FY2020 T1 (juillet à septembre 2019), avec
+    13,86~M\$, mais une marge de seulement 3,7\,\%.
+    \item \textbf{Meilleur trimestre en marge :} FY2020 T3 (janvier à mars 2020), avec
+    1,94~M\$ et un taux de 16,5\,\%.
+\end{itemize}
+
+Le classement change donc selon que l'on regarde les ventes ou la rentabilité.
+
+% ──────────────────────────────────────────────────────────────────────────────
+\subsection{Q45 – Saisonnalité des ventes}
+
+Pour neutraliser la croissance, on compare la \textbf{part de chaque mois dans le CA de son
+année}, sur les deux années complètes. Une répartition uniforme donnerait 8,3\,\% par mois.
+
+\begin{table}[H]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3.6pt}
+\begin{tabular}{l r r r r r r r r r r r r}
+\toprule
+ & \textbf{Juil} & \textbf{Août} & \textbf{Sep} & \textbf{Oct} & \textbf{Nov} & \textbf{Déc} & \textbf{Jan} & \textbf{Fév} & \textbf{Mar} & \textbf{Avr} & \textbf{Mai} & \textbf{Juin} \\
+\midrule
+FY2018 (\%) & 6,0 & 8,6 & 10,6 & 2,4 & 20,0 & 2,5 & 5,6 & 16,5 & 2,9 & 6,4 & 12,4 & 6,2 \\
+FY2019 (\%) & 8,6 & 11,6 & 9,6 & 6,3 & 10,6 & 7,7 & 5,4 & 8,3 & 6,1 & 7,1 & 10,2 & 8,4 \\
+\textbf{Moyenne} & 7,3 & \textbf{10,1} & \textbf{10,1} & 4,3 & \textbf{15,3} & 5,1 & 5,5 & \textbf{12,4} & 4,5 & 6,7 & \textbf{11,3} & 7,3 \\
+\bottomrule
+\end{tabular}
+\caption{Part de chaque mois dans le CA annuel}
+\end{table}
+
+\textbf{Oui, une saisonnalité apparaît} : novembre, février, mai et la fin de l'été (août,
+septembre) sont les mois forts ; octobre, décembre et mars sont les mois faibles. Ce rythme
+vient surtout des \textbf{commandes des revendeurs}. Il faut rester prudent : deux années
+complètes ne suffisent pas pour confirmer un cycle, et l'écart entre les mois se réduit
+nettement en FY2019.
+
+% ──────────────────────────────────────────────────────────────────────────────
+\subsection{Q46 – Périodes de baisse du chiffre d'affaires}
+
+\begin{itemize}[leftmargin=*]
+    \item \textbf{Par rapport à l'année précédente}, deux mois seulement reculent :
+    \textbf{novembre 2018} ($-24,2$\,\%) et \textbf{février 2019} ($-28,1$\,\%). Dans les deux
+    cas, les ventes aux revendeurs baissent d'environ 1~M\$ après un mois exceptionnel
+    l'année d'avant.
+    \item \textbf{D'un trimestre à l'autre}, les reculs les plus forts sont FY2019 T2
+    ($-17,7$\,\%), FY2019 T3 ($-19,3$\,\%) et FY2020 T3 ($-13,4$\,\%).
+    \item \textbf{D'un mois à l'autre}, les plus fortes chutes sont octobre 2017
+    ($-77,8$\,\%), décembre 2017 ($-87,5$\,\%) et mars 2018 ($-82,2$\,\%), trois mois sans
+    commande de revendeur.
+    \item La baisse de juin 2020 ($-34,2$\,\%) n'est pas interprétable : les données
+    s'arrêtent au 15 du mois.
+\end{itemize}
+
+Aucun trimestre ne baisse par rapport au même trimestre de l'année précédente.
+
+% ──────────────────────────────────────────────────────────────────────────────
+\subsection{Q47 – Coûts par rapport au chiffre d'affaires}
+
+Les coûts suivent le CA de très près. Ils représentent 87,3\,\% du CA en FY2018, 89,1\,\% en
+FY2019 et 88,8\,\% en FY2020 : entre FY2018 et FY2020, \textbf{les coûts augmentent un peu plus
+vite que les ventes} (+121\,\% contre +117\,\%).
+
+Le coût dépasse même le CA en \textbf{juin 2018} : 1\,896\,976~\$ de coûts pour 1\,487\,671~\$ de
+ventes, soit une perte de 409\,305~\$.
+
+% ──────────────────────────────────────────────────────────────────────────────
+\subsection{Q48 – Plus de ventes, donc plus de rentabilité ?}
+
+\textbf{Non, pas systématiquement.} Sur les 19 mois où le CA augmente par rapport au mois
+précédent :
+\begin{itemize}[leftmargin=*]
+    \item la marge en valeur augmente 15 fois ;
+    \item le \textbf{taux} de marge n'augmente que \textbf{2 fois}.
+\end{itemize}
+
+La corrélation entre le CA mensuel et le taux de marge est négative ($-0,41$). Les gros mois
+sont ceux où les revendeurs commandent beaucoup, or ce canal ne rapporte presque rien. En
+août 2019, le deuxième meilleur mois de la période, le taux de marge n'est que de 3,4\,\%. À
+l'inverse, les mois sans revendeur atteignent 40\,\%.
+
+% ──────────────────────────────────────────────────────────────────────────────
+\subsection{Q49 et Q50 – Contribution et rentabilité des canaux}
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabularx}{\textwidth}{X r r r r r}
+\toprule
+\textbf{Canal} & \textbf{CA} & \textbf{Part du CA} & \textbf{Marge brute} & \textbf{Part marge} & \textbf{Taux} \\
+\midrule
+Internet & 29\,358\,677~\$ & 26,7\,\% & 12\,080\,884~\$ & \textbf{96,3\,\%} & \textbf{41,15\,\%} \\
+Reseller & 80\,450\,597~\$ & \textbf{73,3\,\%} & 470\,483~\$ & 3,7\,\% & 0,58\,\% \\
+\bottomrule
+\end{tabularx}
+\caption{Contribution des canaux au CA et à la marge brute}
+\end{table}
+
+\textbf{Internet a le meilleur taux de marge}, et de très loin. Les revendeurs apportent le
+volume, Internet apporte le bénéfice. Le canal Reseller est même déficitaire en FY2018
+($-0,06$\,\%) et en FY2020 ($-1,86$\,\%).
+
+\begin{notebox}
+\textbf{D'où vient cet écart ?} Les 21\,829 lignes vendues à perte repérées en Q8
+appartiennent \textbf{toutes au canal Reseller}. Elles coûtent 3,32~M\$ de marge, et annulent
+presque entièrement les 3,79~M\$ gagnés sur les autres ventes aux revendeurs. Sur les mêmes
+vélos, la marge est de 40,6\,\% sur Internet et de $-1,5$\,\% chez les revendeurs. Les remises
+non saisies (527\,508~\$) n'expliquent qu'une petite partie de l'écart : c'est surtout le
+\textbf{prix de vente aux revendeurs} qui est trop proche du coût.
+\end{notebox}
+
+% ──────────────────────────────────────────────────────────────────────────────
+\subsection{Q51 – Évolution du panier moyen}
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabularx}{0.9\textwidth}{X r r r}
+\toprule
+\textbf{Panier moyen} & \textbf{FY2018} & \textbf{FY2019} & \textbf{FY2020} \\
+\midrule
+Tous canaux & 7\,461~\$ & 7\,191~\$ & 2\,206~\$ \\
+Internet & 3\,079~\$ & 1\,765~\$ & 720~\$ \\
+Reseller & 22\,041~\$ & 22\,248~\$ & 20\,111~\$ \\
+\midrule
+Commandes Internet & 2\,459 & 3\,483 & 21\,717 \\
+Commandes Reseller & 739 & 1\,255 & 1\,802 \\
+\bottomrule
+\end{tabularx}
+\caption{Panier moyen et nombre de commandes par canal}
+\end{table}
+
+Le panier moyen global est \textbf{divisé par plus de trois en FY2020}. Ce n'est pas une
+dégradation : à partir du 31 mai 2019, Internet vend aussi des \textbf{accessoires et des
+vêtements}, et non plus seulement des vélos. Les petites commandes se multiplient, ce qui fait
+baisser la moyenne, pendant que le CA Internet est multiplié par 2,5.
+
+\begin{notebox}
+\textbf{Bilan de la Partie IV :} la croissance est forte, mais portée par un canal Reseller
+presque sans marge. La rentabilité de l'entreprise dépend d'Internet.
+\end{notebox}
+
+% ══════════════════════════════════════════════════════════════════════════════
+\newpage
+\section{Produits et rentabilité}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{page-produits.png}
+    \caption{Page d'analyse des produits : contribution des catégories, sous-catégories,
+    meilleures marges et détail par produit}
+\end{figure}
+
+% ──────────────────────────────────────────────────────────────────────────────
+\subsection{Q52 et Q59 – Catégories et sous-catégories}
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabularx}{\textwidth}{X r r r r}
+\toprule
+\textbf{Catégorie} & \textbf{CA} & \textbf{Contribution} & \textbf{Marge brute} & \textbf{Taux} \\
+\midrule
+Bikes & 94\,620\,526~\$ & \textbf{86,2\,\%} & 10\,515\,097~\$ & 11,1\,\% \\
+Components & 11\,799\,077~\$ & 10,7\,\% & 1\,032\,966~\$ & 8,8\,\% \\
+Clothing & 2\,117\,613~\$ & 1,9\,\% & 368\,836~\$ & 17,4\,\% \\
+Accessories & 1\,272\,058~\$ & 1,2\,\% & 634\,467~\$ & \textbf{49,9\,\%} \\
+\bottomrule
+\end{tabularx}
+\caption{Contribution des catégories au chiffre d'affaires}
+\end{table}
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabularx}{\textwidth}{X r r r r}
+\toprule
+\textbf{Sous-catégorie} & \textbf{CA} & \textbf{Contribution} & \textbf{Marge brute} & \textbf{Taux} \\
+\midrule
+Road Bikes & 43\,878\,791~\$ & 40,0\,\% & 4\,364\,903~\$ & 9,9\,\% \\
+Mountain Bikes & 36\,445\,444~\$ & 33,2\,\% & 5\,932\,916~\$ & 16,3\,\% \\
+Touring Bikes & 14\,296\,291~\$ & 13,0\,\% & 217\,278~\$ & 1,5\,\% \\
+Mountain Frames & 4\,713\,672~\$ & 4,3\,\% & 487\,845~\$ & 10,4\,\% \\
+Road Frames & 3\,849\,853~\$ & 3,5\,\% & 138\,871~\$ & 3,6\,\% \\
+\bottomrule
+\end{tabularx}
+\caption{Les cinq premières sous-catégories en chiffre d'affaires}
+\end{table}
+
+Les \textbf{vélos font 86\,\% du CA}. Les vélos de route vendent le plus, mais les VTT
+(\emph{Mountain Bikes}) rapportent le plus de marge. Les accessoires sont très rentables, mais
+pèsent à peine plus de 1\,\% des ventes.
+
+% ──────────────────────────────────────────────────────────────────────────────
+\subsection{Q53 – Les 10 produits les plus vendus en quantité}
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabularx}{\textwidth}{c X r r r}
+\toprule
+\textbf{Rang} & \textbf{Produit} & \textbf{Quantité} & \textbf{CA} & \textbf{Taux de marge} \\
+\midrule
+1 & AWC Logo Cap & 8\,311 & 51\,229~\$ & $-2,3$\,\% \\
+2 & Water Bottle - 30 oz. & 6\,815 & 28\,654~\$ & 55,6\,\% \\
+3 & Sport-100 Helmet, Blue & 6\,743 & 165\,407~\$ & 46,2\,\% \\
+4 & Long-Sleeve Logo Jersey, L & 6\,592 & 198\,755~\$ & $-13,2$\,\% \\
+5 & Sport-100 Helmet, Black & 6\,532 & 160\,870~\$ & 46,5\,\% \\
+6 & Sport-100 Helmet, Red & 6\,266 & 157\,772~\$ & 47,7\,\% \\
+7 & Classic Vest, S & 4\,247 & 156\,398~\$ & 35,5\,\% \\
+8 & Patch Kit/8 Patches & 3\,865 & 8\,233~\$ & 59,8\,\% \\
+9 & Short-Sleeve Classic Jersey, XL & 3\,864 & 129\,146~\$ & $-24,4$\,\% \\
+10 & Long-Sleeve Logo Jersey, M & 3\,636 & 115\,249~\$ & $-8,8$\,\% \\
+\bottomrule
+\end{tabularx}
+\caption{Top 10 des produits en quantité}
+\end{table}
+
+Aucun vélo n'apparaît : ce sont des accessoires et des vêtements bon marché. Quatre de ces dix
+produits sont vendus \textbf{à perte}, dont le plus vendu de tous.
+
+% ──────────────────────────────────────────────────────────────────────────────
+\subsection{Q54 et Q55 – Top 10 en CA et en marge brute}
+
+\begin{table}[H]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\textwidth}{c X r X r r}
+\toprule
+\textbf{Rang} & \textbf{Top CA} & \textbf{CA} & \textbf{Top marge} & \textbf{Marge} & \textbf{Taux} \\
+\midrule
+1 & Mountain-200 Black, 38 & 4\,400\,593~\$ & Mountain-200 Black, 38 & 872\,822~\$ & 19,8\,\% \\
+2 & Mountain-200 Black, 42 & 4\,009\,495~\$ & Mountain-200 Black, 42 & 863\,801~\$ & 21,5\,\% \\
+3 & Mountain-200 Silver, 38 & 3\,693\,678~\$ & Mountain-200 Silver, 38 & 829\,132~\$ & 22,4\,\% \\
+4 & Mountain-200 Silver, 42 & 3\,438\,479~\$ & Mountain-200 Black, 46 & 808\,088~\$ & 24,4\,\% \\
+5 & Mountain-200 Silver, 46 & 3\,434\,257~\$ & Mountain-200 Silver, 46 & 793\,957~\$ & 23,1\,\% \\
+6 & Mountain-200 Black, 46 & 3\,309\,673~\$ & Mountain-200 Silver, 42 & 775\,989~\$ & 22,6\,\% \\
+7 & Road-250 Black, 44 & 2\,516\,857~\$ & Road-150 Red, 48 & 470\,355~\$ & 30,5\,\% \\
+8 & Road-250 Black, 48 & 2\,347\,656~\$ & Road-150 Red, 62 & 466\,320~\$ & 26,4\,\% \\
+9 & Road-250 Black, 52 & 2\,012\,448~\$ & Road-150 Red, 52 & 421\,111~\$ & 29,7\,\% \\
+10 & Road-150 Red, 56 & 1\,847\,819~\$ & Road-150 Red, 56 & 406\,079~\$ & 22,0\,\% \\
+\bottomrule
+\end{tabularx}
+\caption{Top 10 des produits en chiffre d'affaires et en marge brute}
+\end{table}
+
+Les six \textbf{Mountain-200} occupent les six premières places des deux classements. Ensuite, les
+deux listes divergent : le Road-250 se vend bien mais marge peu (7 à 12\,\%), tandis que le
+\textbf{Road-150 Red} dégage de 22 à 31\,\% de marge.
+
+% ──────────────────────────────────────────────────────────────────────────────
+\subsection{Q56 – Produits à marge brute globale négative}
+
+\textbf{33 produits} ont une marge négative sur toute la période. Ils représentent 12,98~M\$ de
+CA et \textbf{$-647\,803$~\$ de marge}.
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabularx}{0.9\textwidth}{X r r r}
+\toprule
+\textbf{Sous-catégorie} & \textbf{Produits à perte} & \textbf{CA} & \textbf{Marge brute} \\
+\midrule
+Touring Bikes & 11 & 5\,256\,599~\$ & $-388\,350$~\$ \\
+Road Bikes & 9 & 5\,736\,719~\$ & $-149\,357$~\$ \\
+Jerseys & 6 & 708\,840~\$ & $-102\,908$~\$ \\
+Touring Frames & 6 & 1\,229\,527~\$ & $-5\,986$~\$ \\
+Caps & 1 & 51\,229~\$ & $-1\,203$~\$ \\
+\midrule
+\textbf{Total} & \textbf{33} & \textbf{12\,982\,914~\$} & \textbf{$-647\,803$~\$} \\
+\bottomrule
+\end{tabularx}
+\caption{Produits non rentables par sous-catégorie}
+\end{table}
+
+Les pertes les plus fortes concernent le Touring-1000 Yellow 60 ($-132\,746$~\$), le Road-650
+Red 44 ($-100\,988$~\$) et le Touring-1000 Yellow 46 ($-62\,975$~\$).
+
+% ──────────────────────────────────────────────────────────────────────────────
+\subsection{Q57 – Produits sans aucune vente}
+
+\textbf{29 produits} du catalogue, sur 295, n'ont jamais été vendus :
+
+\begin{itemize}[leftmargin=*]
+    \item \textbf{Cadres (16)} : 13 cadres de route, 2 cadres de VTT et 1 cadre de randonnée ;
+    \item \textbf{Autres composants (7)} : 3 roues, 1 boîtier de pédalier, 1 fourche, 1 guidon
+    et 1 selle ;
+    \item \textbf{Accessoires (5)} : 3 éclairages, 1 pompe et 1 sacoche ;
+    \item \textbf{Vêtements (1)} : Men's Sports Shorts, XL.
+\end{itemize}
+
+Aucun vélo n'est concerné. Ces références sont à retirer du catalogue ou à relancer.
+
+\textbf{Remarque :} cette liste vient du recalcul sur le fichier source. Dans la page Power BI, un
+tableau les affiche. L'option \textbf{Show items with no data} y est activée, car un visuel masque par
+défaut les lignes sans valeur.
+
+% ──────────────────────────────────────────────────────────────────────────────
+\subsection{Q58 – Meilleur produit de chaque catégorie}
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabularx}{\textwidth}{>{\raggedright}p{2.5cm} X r r r}
+\toprule
+\textbf{Catégorie} & \textbf{Premier produit en CA} & \textbf{CA} & \textbf{Marge} & \textbf{Taux} \\
+\midrule
+Bikes & Mountain-200 Black, 38 & 4\,400\,593~\$ & 872\,822~\$ & 19,8\,\% \\
+Components & HL Mountain Frame - Silver, 38 & 930\,781~\$ & 96\,854~\$ & 10,4\,\% \\
+Accessories & Hitch Rack - 4-Bike & 237\,096~\$ & 95\,006~\$ & 40,1\,\% \\
+Clothing & Long-Sleeve Logo Jersey, L & 198\,755~\$ & $-26\,200$~\$ & $-13,2$\,\% \\
+\bottomrule
+\end{tabularx}
+\caption{Produit le plus performant de chaque catégorie}
+\end{table}
+
+Ces produits sont aussi les premiers en marge de leur catégorie, \textbf{sauf pour les
+vêtements} : le maillot le plus vendu est déficitaire. Le plus rentable est le Classic Vest, S
+(55\,536~\$ de marge, 35,5\,\%).
+
+% ──────────────────────────────────────────────────────────────────────────────
+\subsection{Q60 – Analyse de Pareto}
+
+\begin{lstlisting}[style=daxstyle]
+CA Cumulé % =
+    VAR CAProduit = [CA]
+    VAR Produits = ADDCOLUMNS(ALLSELECTED(Dim_Product[Product]), "@CA", [CA])
+    VAR Cumul = SUMX(FILTER(Produits, [@CA] >= CAProduit), [@CA])
+    RETURN IF(NOT ISBLANK(CAProduit), DIVIDE(Cumul, SUMX(Produits, [@CA])))
+\end{lstlisting}
+
+La mesure additionne le CA de tous les produits au moins aussi vendus que le produit courant,
+puis divise par le CA total.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+    width=0.82\textwidth, height=6.4cm, xmin=0, xmax=100, ymin=0, ymax=105,
+    xlabel={Part des produits vendus (\%)}, ylabel={Part cumulée du CA (\%)},
+    grid=major, grid style={gray!20}, axis lines*=left, tick align=outside,
+    xtick={0,20,40,60,80,100}, ytick={0,20,40,60,80,100}]
+\addplot[airflowBlue, very thick] coordinates {(0,0)(0.4,4.0)(1.9,17.3)(3.8,28.2)(5.6,36.0)(7.5,42.9)(10.2,51.6)(13.2,60.3)(16.5,68.5)(19.9,74.9)(24.1,80.3)(30.1,86.0)(37.6,90.8)(45.1,93.8)(56.4,96.9)(71.4,98.9)(86.5,99.8)(100.0,100.0)};
+\addplot[accentOrange, dashed, thick] coordinates {(19.9,0)(19.9,74.9)(0,74.9)};
+\addplot[only marks, mark=*, mark size=2.5pt, accentOrange] coordinates {(19.9,74.9)};
+\node[anchor=west, font=\small] at (axis cs:22,70) {20\,\% des produits = 74,9\,\% du CA};
+\end{axis}
+\end{tikzpicture}
+\caption{Courbe de Pareto des 266 produits vendus}
+\end{figure}
+
+Les \textbf{20\,\% de produits les plus performants (53 sur 266) génèrent 74,9\,\% du CA}, et il
+en faut 64 pour atteindre 80\,\%. On est proche de la loi de Pareto : la disponibilité de ces
+produits est prioritaire.
+
+% ──────────────────────────────────────────────────────────────────────────────
+\subsection{Q61 – Prix moyen, coût moyen et rentabilité}
+
+Le prix et le coût sont \textbf{presque proportionnels} (corrélation de 0,99) : plus un produit
+coûte cher, plus il est vendu cher. En revanche, le prix ne suffit pas à prévoir la
+rentabilité :
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabularx}{0.85\textwidth}{X r r r}
+\toprule
+\textbf{Prix de vente moyen} & \textbf{Produits} & \textbf{CA} & \textbf{Taux de marge} \\
+\midrule
+Moins de 50~\$ & 73 & 3\,183\,826~\$ & \textbf{27,5\,\%} \\
+50 à 200~\$ & 51 & 3\,486\,135~\$ & 17,0\,\% \\
+200 à 500~\$ & 60 & 16\,073\,891~\$ & \textbf{1,7\,\%} \\
+500 à 1\,000~\$ & 43 & 18\,164\,794~\$ & 7,1\,\% \\
+1\,000 à 2\,000~\$ & 28 & 53\,671\,567~\$ & 13,0\,\% \\
+Plus de 2\,000~\$ & 11 & 15\,229\,061~\$ & 16,7\,\% \\
+\bottomrule
+\end{tabularx}
+\caption{Taux de marge selon la gamme de prix}
+\end{table}
+
+La rentabilité suit une \textbf{courbe en U} : bonne sur les petits articles et sur le haut de
+gamme, très faible sur le milieu de gamme.
+
+% ──────────────────────────────────────────────────────────────────────────────
+\subsection{Q62 – Produits à privilégier}
+
+\begin{enumerate}[leftmargin=*]
+    \item \textbf{Mettre en avant les Mountain-200} : ils cumulent le plus fort CA et environ
+    20 à 24\,\% de marge.
+    \item \textbf{Pousser le Road-150 Red} plutôt que le Road-250 sur le segment route : la
+    marge est deux à trois fois supérieure.
+    \item \textbf{Développer les accessoires} (casques, porte-vélos, bidons) en vente
+    additionnelle avec chaque vélo : près de 50\,\% de marge.
+    \item \textbf{Revoir les prix des 33 produits déficitaires}, en commençant par les vélos
+    Touring et les maillots.
+    \item \textbf{Retirer ou relancer les 29 références} jamais vendues.
+\end{enumerate}
+
+\begin{notebox}
+\textbf{Bilan de la Partie V :} les vélos font le chiffre, les VTT font la marge et les
+accessoires sont sous-exploités. Les vélos Touring et les maillots sont à revoir en priorité.
+\end{notebox}
+
+% ══════════════════════════════════════════════════════════════════════════════
+\newpage
+\section{Analyse géographique et territoriale}
+
+Cette partie utilise la hiérarchie \textbf{Group $\rightarrow$ Country $\rightarrow$ Region} de
+\texttt{Dim\_SalesTerritory}, créée en Q19. C'est le territoire \textbf{commercial} de la vente,
+le seul renseigné pour les deux canaux.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{page-geographie.png}
+    \caption{Page d'analyse géographique : un visuel par question, de Q63 à Q71}
+\end{figure}
+
+% ──────────────────────────────────────────────────────────────────────────────
+\subsection{Q63 et Q66 – Chiffre d'affaires et taux de marge par pays}
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabularx}{\textwidth}{X r r r r}
+\toprule
+\textbf{Pays} & \textbf{CA} & \textbf{Part du CA} & \textbf{Marge brute} & \textbf{Taux de marge} \\
+\midrule
+États-Unis & 62\,997\,591~\$ & \textbf{57,4\,\%} & 4\,444\,139~\$ & 7,1\,\% \\
+Canada & 16\,355\,770~\$ & 14,9\,\% & 1\,008\,149~\$ & 6,2\,\% \\
+Australie & 10\,655\,336~\$ & 9,7\,\% & 3\,577\,134~\$ & \textbf{33,6\,\%} \\
+Royaume-Uni & 7\,670\,721~\$ & 7,0\,\% & 1\,396\,873~\$ & 18,2\,\% \\
+France & 7\,251\,556~\$ & 6,6\,\% & 1\,048\,955~\$ & 14,5\,\% \\
+Allemagne & 4\,878\,300~\$ & 4,4\,\% & 1\,076\,117~\$ & 22,1\,\% \\
+\bottomrule
+\end{tabularx}
+\caption{Ventes et rentabilité par pays}
+\end{table}
+
+Les \textbf{États-Unis} réalisent plus de la moitié du CA. Mais le meilleur taux de marge est
+celui de l'\textbf{Australie}, suivie de l'Allemagne. L'Australie vend six fois moins que les
+États-Unis et gagne presque autant.
+
+% ──────────────────────────────────────────────────────────────────────────────
+\subsection{Q64 – Performance des territoires commerciaux}
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabularx}{0.9\textwidth}{X r r r}
+\toprule
+\textbf{Territoire} & \textbf{CA} & \textbf{Marge brute} & \textbf{Taux de marge} \\
+\midrule
+Southwest (États-Unis) & \textbf{24\,184\,610~\$} & 2\,356\,144~\$ & 9,7\,\% \\
+Canada & 16\,355\,770~\$ & 1\,008\,149~\$ & 6,2\,\% \\
+Northwest (États-Unis) & 16\,084\,943~\$ & 1\,740\,528~\$ & 10,8\,\% \\
+Australie & 10\,655\,336~\$ & \textbf{3\,577\,134~\$} & \textbf{33,6\,\%} \\
+Central (États-Unis) & 7\,909\,009~\$ & 141\,910~\$ & 1,8\,\% \\
+Southeast (États-Unis) & 7\,879\,655~\$ & 125\,404~\$ & 1,6\,\% \\
+Royaume-Uni & 7\,670\,721~\$ & 1\,396\,873~\$ & 18,2\,\% \\
+France & 7\,251\,556~\$ & 1\,048\,955~\$ & 14,5\,\% \\
+Northeast (États-Unis) & 6\,939\,374~\$ & 80\,153~\$ & 1,2\,\% \\
+Allemagne & 4\,878\,300~\$ & 1\,076\,117~\$ & 22,1\,\% \\
+\bottomrule
+\end{tabularx}
+\caption{Performance des dix territoires}
+\end{table}
+
+\textbf{Southwest} est premier en CA, l'\textbf{Australie} est première en marge. À l'opposé,
+Central, Southeast et Northeast cumulent 22,7~M\$ de ventes pour seulement 347\,467~\$ de
+marge.
+
+% ──────────────────────────────────────────────────────────────────────────────
+\subsection{Q65 – Répartition par groupe géographique}
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabularx}{0.9\textwidth}{X r r r}
+\toprule
+\textbf{Groupe} & \textbf{CA} & \textbf{Part du CA} & \textbf{Taux de marge} \\
+\midrule
+Amérique du Nord & 79\,353\,361~\$ & 72,3\,\% & 6,9\,\% \\
+Europe & 19\,800\,577~\$ & 18,0\,\% & 17,8\,\% \\
+Pacifique & 10\,655\,336~\$ & 9,7\,\% & 33,6\,\% \\
+\bottomrule
+\end{tabularx}
+\caption{Chiffre d'affaires par groupe géographique}
+\end{table}
+
+L'ordre est \textbf{exactement inverse} selon que l'on regarde le CA ou le taux de marge.
+
+% ──────────────────────────────────────────────────────────────────────────────
+\subsection{Q67 – Évolution des ventes par pays}
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabularx}{\textwidth}{X r r r r r}
+\toprule
+\textbf{CA en M\$} & \textbf{FY2018} & \textbf{FY2019} & \textbf{FY2020} & \textbf{FY2019 / 18} & \textbf{FY2020 / 19} \\
+\midrule
+États-Unis & 15,85 & 20,97 & 26,18 & +32,2\,\% & +24,9\,\% \\
+Canada & 3,70 & 5,91 & 6,74 & +59,5\,\% & +14,1\,\% \\
+Australie & 2,70 & 2,22 & 5,73 & $-17,7$\,\% & +158,1\,\% \\
+Royaume-Uni & 0,59 & 2,19 & 4,89 & +269,5\,\% & +122,9\,\% \\
+France & 0,46 & 2,12 & 4,68 & +364,1\,\% & +120,6\,\% \\
+Allemagne & 0,55 & 0,66 & 3,66 & +20,1\,\% & \textbf{+451,9\,\%} \\
+\bottomrule
+\end{tabularx}
+\caption{Évolution du chiffre d'affaires par pays (FY2020 partielle)}
+\end{table}
+
+Tous les pays progressent sur la période. L'Europe croît le plus vite, en partant de
+volumes faibles. L'Amérique du Nord reste dominante, mais sa croissance ralentit.
+
+% ──────────────────────────────────────────────────────────────────────────────
+\subsection{Q68 – Territoires en baisse sur des périodes comparables}
+
+La mesure \texttt{Croissance CA \%} compare chaque période à la même période de l'année
+précédente. La mesure \texttt{Couleur Croissance} affiche les baisses en rouge.
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabularx}{0.9\textwidth}{X r r}
+\toprule
+\textbf{Territoire} & \textbf{FY2019 / FY2018} & \textbf{FY2020 / FY2019} \\
+\midrule
+Australie & \textbf{$-17,7$\,\%} & +158,1\,\% \\
+Southeast & \textbf{$-13,1$\,\%} & +2,2\,\% \\
+Northwest & \textbf{$-6,0$\,\%} & +94,6\,\% \\
+Northeast & +183,6\,\% & \textbf{$-28,4$\,\%} \\
+\bottomrule
+\end{tabularx}
+\caption{Territoires ayant connu une baisse annuelle}
+\end{table}
+
+\textbf{Northeast est le territoire à surveiller} : il recule à chaque trimestre de FY2020, de
+24 à 32\,\%. Les quinze jours manquants de juin 2020 ne peuvent pas expliquer une baisse
+présente dès le premier trimestre. Les trois autres territoires se sont redressés.
+
+% ──────────────────────────────────────────────────────────────────────────────
+\subsection{Q69 – Catégories les plus performantes par pays}
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabularx}{\textwidth}{X r r r r}
+\toprule
+\textbf{CA par catégorie} & \textbf{Bikes} & \textbf{Components} & \textbf{Clothing} & \textbf{Accessories} \\
+\midrule
+États-Unis & 53\,832\,611~\$ & 7\,434\,097~\$ & 1\,170\,945~\$ & 559\,937~\$ \\
+Canada & 13\,457\,683~\$ & 2\,244\,470~\$ & 432\,112~\$ & 221\,505~\$ \\
+Australie & 10\,175\,871~\$ & 203\,651~\$ & 113\,176~\$ & 162\,638~\$ \\
+Royaume-Uni & 6\,688\,590~\$ & 711\,840~\$ & 151\,068~\$ & 119\,223~\$ \\
+France & 6\,114\,241~\$ & 870\,748~\$ & 155\,127~\$ & 111\,439~\$ \\
+Allemagne & 4\,351\,530~\$ & 334\,270~\$ & 95\,185~\$ & 97\,316~\$ \\
+\midrule
+\textbf{Taux de marge} & 5 à 34\,\% & 4 à 9\,\% & 7 à 24\,\% & \textbf{47 à 59\,\%} \\
+\bottomrule
+\end{tabularx}
+\caption{Chiffre d'affaires par pays et par catégorie}
+\end{table}
+
+Les \textbf{vélos} sont premiers en CA dans tous les pays, suivis des composants. Les
+\textbf{accessoires} ont le meilleur taux de marge partout.
+
+% ──────────────────────────────────────────────────────────────────────────────
+\subsection{Q70 – Internet et Reseller selon les territoires}
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabularx}{\textwidth}{X r r r}
+\toprule
+\textbf{Territoire} & \textbf{CA Internet} & \textbf{CA Reseller} & \textbf{Part Internet} \\
+\midrule
+Australie & 9\,061\,001~\$ & 1\,594\,335~\$ & \textbf{85,0\,\%} \\
+Allemagne & 2\,894\,312~\$ & 1\,983\,988~\$ & 59,3\,\% \\
+Royaume-Uni & 3\,391\,712~\$ & 4\,279\,009~\$ & 44,2\,\% \\
+France & 2\,644\,018~\$ & 4\,607\,538~\$ & 36,5\,\% \\
+Southwest & 5\,718\,151~\$ & 18\,466\,459~\$ & 23,6\,\% \\
+Northwest & 3\,649\,867~\$ & 12\,435\,076~\$ & 22,7\,\% \\
+Canada & 1\,977\,845~\$ & 14\,377\,926~\$ & 12,1\,\% \\
+Southeast, Central, Northeast & 21\,772~\$ & 22\,706\,266~\$ & \textbf{0,1\,\%} \\
+\bottomrule
+\end{tabularx}
+\caption{Répartition des canaux par territoire}
+\end{table}
+
+\begin{notebox}
+\textbf{C'est l'explication des écarts de marge entre pays.} Le taux de marge d'Internet est
+d'environ 41\,\% dans \emph{tous} les pays, et celui des revendeurs est proche de zéro ou négatif
+partout (de $-6,8$\,\% à +1,2\,\%). Un pays est donc rentable quand il vend beaucoup sur Internet,
+et non parce qu'il serait meilleur en lui-même.
+\end{notebox}
+
+% ──────────────────────────────────────────────────────────────────────────────
+\subsection{Q71 – Carte interactive des ventes}
+
+La carte utilise \texttt{Dim\_SalesTerritory[Country]} pour la position et la mesure
+\texttt{CA} pour la taille des bulles. Elle est interactive : un clic sur un pays filtre tous
+les autres visuels de la page. Elle figure sur la page d'analyse et sur le tableau de bord
+géographique (Partie IX).
+
+\begin{notebox}
+\textbf{Bilan de la Partie VI :} l'Amérique du Nord fait le volume, l'Australie et l'Europe font
+la rentabilité. La part d'Internet explique presque toute la différence.
+\end{notebox}
+
+% ══════════════════════════════════════════════════════════════════════════════
+\newpage
+\section{Clients et revendeurs}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{page-clients.png}
+    \caption{Page d'analyse des clients et des revendeurs}
+\end{figure}
+
+% ──────────────────────────────────────────────────────────────────────────────
+\subsection{Q72 – Les 10 premiers clients en chiffre d'affaires}
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabularx}{0.9\textwidth}{c X l r r}
+\toprule
+\textbf{Rang} & \textbf{Client} & \textbf{Pays} & \textbf{Commandes} & \textbf{CA} \\
+\midrule
+1 & Nichole Nara & France & 5 & 13\,295~\$ \\
+2 & Kaitlyn Henderson & France & 5 & 13\,294~\$ \\
+3 & Margaret He & France & 5 & 13\,269~\$ \\
+4 & Randall Dominguez & France & 5 & 13\,266~\$ \\
+5 & Adriana Gonzalez & France & 5 & 13\,243~\$ \\
+6 & Rosa Hu & France & 5 & 13\,216~\$ \\
+7 & Brandi Gill & France & 5 & 13\,196~\$ \\
+8 & Brad She & France & 5 & 13\,173~\$ \\
+9 & Francisco Sara & France & 5 & 13\,165~\$ \\
+10 & Maurice Shan & France & 6 & 12\,910~\$ \\
+\bottomrule
+\end{tabularx}
+\caption{Top 10 des clients, calculé par identifiant client}
+\end{table}
+
+Les dix premiers clients sont tous en France et dépensent presque la même somme. Aucun ne pèse
+plus de 0,05\,\% du CA Internet : l'entreprise ne dépend d'aucun client particulier.
+
+\begin{notebox}
+\textbf{Attention aux homonymes.} Regrouper les clients par \textbf{nom} placerait Jordan Turner
+(15\,999~\$) et Willie Xu (13\,490~\$) en tête. Or chacun de ces noms correspond à \textbf{deux clients
+différents} (voir Q7). Une colonne calculée \texttt{Client} ajoute donc l'identifiant au nom, mais
+seulement en cas d'homonyme, par exemple \og Jordan Turner (AW00011420) \fg{}. Les visuels utilisent
+cette colonne.
+\end{notebox}
+
+% ──────────────────────────────────────────────────────────────────────────────
+\subsection{Q73 – Clients ayant passé le plus de commandes}
+
+\textbf{Mason Roberts} et \textbf{Dalton Perez} sont en tête avec \textbf{28 commandes}. Onze
+clients suivent à égalité avec 27 commandes, dont Ashley Henderson, Fernando Barnes et Jason
+Griffin.
+
+Ces acheteurs très fréquents dépensent peu : environ 1\,100 à 1\,600~\$ au total. \textbf{Le
+client le plus fréquent n'est donc pas le plus rentable.} À l'inverse, 11\,619 clients (63\,\%)
+n'ont commandé qu'une seule fois.
+
+% ──────────────────────────────────────────────────────────────────────────────
+\subsection{Q74 – Poids des 20\,\% de meilleurs clients Internet}
+
+Les 20\,\% de meilleurs clients actifs (\textbf{3\,697 sur 18\,484}) génèrent \textbf{66,4\,\% du CA
+Internet}. La mesure \texttt{\% CA Top 20 clients Internet} classe les clients par CA avec
+\texttt{TOPN}, additionne le CA des 20\,\% premiers, puis divise par le CA Internet total.
+
+% ──────────────────────────────────────────────────────────────────────────────
+\subsection{Q75 – Segmentation des clients}
+
+Les clients sont classés selon deux critères : la \textbf{fréquence} (plus de 2 commandes ou non)
+et le \textbf{montant} (CA supérieur ou non à 2\,511,26~\$, seuil qui isole les 25\,\% de clients qui
+dépensent le plus).
+
+\begin{lstlisting}[style=daxstyle]
+Customer Segment =
+    VAR CAClient = Dim_Customer[CA à vie]
+    VAR NbCommandesClient = Dim_Customer[Commandes à vie]
+    RETURN SWITCH(TRUE(),
+        NbCommandesClient = 0, "Inactif",
+        NbCommandesClient > 2 && CAClient >= 2511.26, "Champion fidèle",
+        NbCommandesClient > 2, "Fidèle à développer",
+        CAClient >= 2511.26, "Forte valeur à fidéliser",
+        "Achat occasionnel")
+\end{lstlisting}
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabularx}{\textwidth}{X r r r r r}
+\toprule
+\textbf{Segment} & \textbf{Clients} & \textbf{Part} & \textbf{CA} & \textbf{Part du CA} & \textbf{CA / client} \\
+\midrule
+Achat occasionnel & 13\,399 & 72,5\,\% & 7\,040\,864~\$ & 24,0\,\% & 525~\$ \\
+Forte valeur à fidéliser & 3\,674 & 19,9\,\% & 15\,685\,791~\$ & \textbf{53,4\,\%} & 4\,269~\$ \\
+Champion fidèle & 949 & 5,1\,\% & 6\,501\,701~\$ & 22,1\,\% & \textbf{6\,851~\$} \\
+Fidèle à développer & 462 & 2,5\,\% & 130\,321~\$ & 0,4\,\% & 282~\$ \\
+\bottomrule
+\end{tabularx}
+\caption{Les quatre segments de clients}
+\end{table}
+
+Le segment le plus intéressant est \textbf{Forte valeur à fidéliser} : plus de la moitié du CA,
+mais des clients qui n'ont commandé qu'une ou deux fois.
+
+% ──────────────────────────────────────────────────────────────────────────────
+\subsection{Q76 et Q77 – Nouveaux clients, clients récurrents et clients actifs}
+
+Un client est \textbf{nouveau} l'année de sa première commande, et \textbf{récurrent} s'il avait
+déjà acheté avant.
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabularx}{0.9\textwidth}{X r r r r}
+\toprule
+\textbf{Année} & \textbf{Actifs} & \textbf{Nouveaux} & \textbf{Récurrents} & \textbf{Part récurrents} \\
+\midrule
+FY2018 & 2\,459 & 2\,459 & 0 & 0\,\% \\
+FY2019 & 3\,359 & 3\,171 & 188 & 5,6\,\% \\
+FY2020 & 17\,614 & 12\,854 & 4\,760 & 27,0\,\% \\
+\bottomrule
+\end{tabularx}
+\caption{Clients nouveaux et récurrents par année fiscale}
+\end{table}
+
+En FY2018, tous les clients sont « nouveaux » car l'historique commence cette année-là.
+
+Le nombre de clients actifs augmente lentement jusqu'en FY2019 (de 609 à 1\,141 par trimestre),
+puis \textbf{bondit à 4\,487 au premier trimestre de FY2020} et dépasse 5\,500 au troisième. Ce
+saut coïncide avec l'arrivée des accessoires et des vêtements sur Internet (voir Q51).
+
+% ──────────────────────────────────────────────────────────────────────────────
+\subsection{Q78 – Les 10 premiers revendeurs}
+
+\begin{table}[H]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\textwidth}{c X l l r r}
+\toprule
+\textbf{Rang} & \textbf{Revendeur} & \textbf{Type} & \textbf{Pays} & \textbf{CA} & \textbf{Taux} \\
+\midrule
+1 & Brakes and Gears & Value Added Reseller & États-Unis & 877\,107~\$ & +7,2\,\% \\
+2 & Excellent Riding Supplies & Value Added Reseller & États-Unis & 853\,849~\$ & $-2,3$\,\% \\
+3 & Vigorous Exercise Company & Warehouse & Canada & 841\,909~\$ & +0,3\,\% \\
+4 & Totes \& Baskets Company & Value Added Reseller & États-Unis & 816\,756~\$ & $-2,3$\,\% \\
+5 & Retail Mall & Warehouse & Canada & 799\,278~\$ & $-2,9$\,\% \\
+6 & Corner Bicycle Supply & Value Added Reseller & Canada & 787\,773~\$ & $-1,7$\,\% \\
+7 & Outdoor Equipment Store & Warehouse & États-Unis & 746\,318~\$ & $-3,7$\,\% \\
+8 & Thorough Parts and Repair Services & Value Added Reseller & États-Unis & 740\,986~\$ & $-3,3$\,\% \\
+9 & Health Spa, Limited & Warehouse & Canada & 730\,799~\$ & $-3,6$\,\% \\
+10 & Fitness Toy Store & Warehouse & États-Unis & 727\,273~\$ & $-3,7$\,\% \\
+\bottomrule
+\end{tabularx}
+\caption{Top 10 des revendeurs en chiffre d'affaires}
+\end{table}
+
+\textbf{Huit des dix plus gros revendeurs sont déficitaires.} Les plus gros acheteurs ne sont pas
+les meilleurs partenaires. Brakes and Gears est l'exception à suivre.
+
+% ──────────────────────────────────────────────────────────────────────────────
+\subsection{Q79 et Q80 – Marge et panier moyen par type de revendeur}
+
+\begin{table}[H]
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\textwidth}{X r r r r r}
+\toprule
+\textbf{Type} & \textbf{Revendeurs} & \textbf{CA} & \textbf{Marge brute} & \textbf{Taux} & \textbf{Panier moyen} \\
+\midrule
+Value Added Reseller & 216 & 34\,967\,517~\$ & \textbf{447\,475~\$} & 1,28\,\% & 26\,571~\$ \\
+Specialty Bike Shop & 200 & 6\,756\,166~\$ & 27\,798~\$ & 0,41\,\% & 5\,901~\$ \\
+Warehouse & 219 & 38\,726\,913~\$ & $-4\,790$~\$ & $-0,01$\,\% & \textbf{29\,009~\$} \\
+\bottomrule
+\end{tabularx}
+\caption{Performance par type de revendeur actif}
+\end{table}
+
+Les \textbf{Value Added Resellers} réalisent 95\,\% de la marge du canal. Les \textbf{Warehouses}
+ont le plus gros panier et le plus gros CA, mais ne rapportent rien.
+
+% ──────────────────────────────────────────────────────────────────────────────
+\subsection{Q81 – Comparaison des canaux Internet et Reseller}
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabularx}{0.9\textwidth}{X r r}
+\toprule
+\textbf{Indicateur} & \textbf{Internet} & \textbf{Reseller} \\
+\midrule
+Chiffre d'affaires & 29\,358\,677~\$ & \textbf{80\,450\,597~\$} \\
+Quantité vendue & 60\,398 & \textbf{214\,378} \\
+Commandes & \textbf{27\,659} & 3\,796 \\
+Unités par commande & 2,2 & \textbf{56,5} \\
+Panier moyen & 1\,061~\$ & \textbf{21\,194~\$} \\
+Marge brute & \textbf{12\,080\,884~\$} & 470\,483~\$ \\
+Taux de marge & \textbf{41,15\,\%} & 0,58\,\% \\
+Acheteurs actifs & 18\,484 clients & 635 revendeurs \\
+\bottomrule
+\end{tabularx}
+\caption{Comparaison des deux canaux}
+\end{table}
+
+Les deux canaux sont opposés : Internet fait beaucoup de petites commandes très rentables,
+Reseller fait peu de grosses commandes sans bénéfice. Une commande Internet rapporte en moyenne
+\textbf{437~\$ de marge}, contre \textbf{124~\$} pour une commande Reseller vingt fois plus grosse.
+
+% ──────────────────────────────────────────────────────────────────────────────
+\subsection{Q82 – Segments à plus fort potentiel}
+
+\begin{itemize}[leftmargin=*]
+    \item \textbf{Clients « Forte valeur à fidéliser » (priorité 1)} : 3\,674 clients dépensent déjà
+    beaucoup. Les amener à une troisième commande est l'action la plus rentable.
+    \item \textbf{Champions fidèles} : 949 clients à conserver avec des avantages (accès anticipé,
+    service dédié).
+    \item \textbf{Achat occasionnel} : 13\,399 clients à relancer avec des accessoires, à faible coût
+    (e-mail automatique).
+    \item \textbf{Value Added Resellers} : le type de revendeur à développer, à condition de
+    renégocier les prix des produits vendus à perte.
+    \item \textbf{Warehouses} : volume élevé, mais à renégocier avant tout développement.
+\end{itemize}
+
+\begin{notebox}
+\textbf{Bilan de la Partie VII :} la valeur est concentrée sur une minorité de clients Internet,
+encore peu fidélisés. Côté revendeurs, les plus gros ne sont pas les plus rentables.
+\end{notebox}
+
+% ══════════════════════════════════════════════════════════════════════════════
+\newpage
+\section{Performance logistique}
+
+Les délais sont calculés à partir des colonnes créées en Q9 : \texttt{Ship Lead Days},
+\texttt{Shipping Status} et \texttt{Shipped Late}.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{page-logistique.png}
+    \caption{Page d'analyse logistique : un visuel par question, de Q83 à Q90}
+\end{figure}
+
+% ──────────────────────────────────────────────────────────────────────────────
+\subsection{Q83 et Q84 – Délai moyen et distribution des délais}
+
+Le délai moyen entre la commande et l'expédition est de \textbf{7 jours}. La distribution se réduit
+à \textbf{une seule valeur} : les 119\,140 lignes expédiées l'ont toutes été en exactement 7 jours.
+L'écart-type est nul.
+
+% ──────────────────────────────────────────────────────────────────────────────
+\subsection{Q85 – Commandes sans date d'expédition}
+
+\textbf{513 commandes sur 31\,455, soit 1,63\,\%}, ont au moins une ligne sans date d'expédition. Cela
+représente 2\,113 lignes et 1\,281\,073~\$ de CA.
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabularx}{0.8\textwidth}{X r r r}
+\toprule
+\textbf{Canal} & \textbf{Commandes} & \textbf{Lignes} & \textbf{CA concerné} \\
+\midrule
+Internet & 434 & 1\,020 & 24\,055~\$ \\
+Reseller & 79 & 1\,093 & 1\,257\,018~\$ \\
+\midrule
+\textbf{Total} & \textbf{513} & \textbf{2\,113} & \textbf{1\,281\,073~\$} \\
+\bottomrule
+\end{tabularx}
+\caption{Commandes sans date d'expédition par canal}
+\end{table}
+
+Toutes datent \textbf{du 9 au 15 juin 2020}, les sept derniers jours des données. Avec un délai de
+7 jours, elles n'étaient simplement pas encore parties. Ce sont des commandes \textbf{en cours}, et
+non des oublis de saisie.
+
+% ──────────────────────────────────────────────────────────────────────────────
+\subsection{Q86 – Respect des dates d'échéance}
+
+\textbf{Oui, à 100\,\%.} L'échéance est toujours fixée à 10 jours et l'expédition a lieu à 7 jours : il
+reste donc toujours 3 jours de marge. Aucune ligne n'est expédiée en retard.
+
+\begin{lstlisting}[style=daxstyle]
+% Respect Échéance =
+    DIVIDE(
+        CALCULATE(COUNTROWS(Fact_Sales),
+            NOT ISBLANK(Fact_Sales[ShipDate]), Fact_Sales[Shipped Late] = FALSE()),
+        [Nb Lignes Expédiées])
+\end{lstlisting}
+
+% ──────────────────────────────────────────────────────────────────────────────
+\subsection{Q87 à Q90 – Délais par territoire, canal, catégorie et dans le temps}
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabularx}{\textwidth}{c X r X}
+\toprule
+\textbf{N°} & \textbf{Axe d'analyse} & \textbf{Délai} & \textbf{Réponse} \\
+\midrule
+87 & Les 10 territoires & 7 jours & Aucun territoire n'est plus lent qu'un autre. \\
+88 & Internet et Reseller & 7 jours & Aucune différence entre canaux. \\
+89 & Les 4 catégories & 7 jours & Aucune différence entre catégories. \\
+90 & Juillet 2017 à juin 2020 & 7 jours & Aucune évolution. \\
+\bottomrule
+\end{tabularx}
+\caption{Délai moyen d'expédition selon les axes d'analyse}
+\end{table}
+
+\begin{notebox}
+\textbf{Comment interpréter ce résultat ?} Un délai identique pour 119\,140 lignes, sur six pays et
+trois ans, n'est pas réaliste. Les dates semblent \textbf{générées par une règle} (commande + 7
+jours). On ne peut donc pas conclure que la logistique est parfaite : on peut seulement dire que
+ces données \textbf{ne permettent pas de la mesurer}.
+\end{notebox}
+
+% ──────────────────────────────────────────────────────────────────────────────
+\subsection{Q91 – Recommandations}
+
+\textbf{Suivi logistique :}
+\begin{enumerate}[leftmargin=*]
+    \item Enregistrer la date d'expédition \textbf{réelle} au départ de l'entrepôt (scan du colis),
+    et non une date calculée.
+    \item Ajouter la \textbf{date de livraison} et le transporteur : le délai vécu par le client
+    n'est pas mesuré aujourd'hui.
+    \item Ajouter un \textbf{statut de commande} (en préparation, expédiée, livrée, annulée) pour
+    distinguer une commande en cours d'un oubli.
+    \item Créer une \textbf{alerte} pour toute commande non expédiée après 7 jours, avant
+    l'échéance de 10 jours.
+\end{enumerate}
+
+\textbf{Qualité des données :}
+\begin{enumerate}[leftmargin=*]
+    \item Rendre obligatoire la saisie des \textbf{remises} : 3\,282 lignes ont une remise appliquée
+    mais non enregistrée (Q8).
+    \item Bloquer ou faire valider une vente \textbf{sous le coût} : 21\,829 lignes sont concernées.
+    \item Relancer les \textbf{requêtes de contrôle} de la Partie I à chaque actualisation.
+\end{enumerate}
+
+% ══════════════════════════════════════════════════════════════════════════════
+\newpage
+\section{Tableaux de bord décisionnels}
+
+Les analyses précédentes sont réunies dans cinq tableaux de bord, chacun destiné à un public
+précis. Ils partagent la même structure :
+\begin{itemize}[leftmargin=*]
+    \item un \textbf{bandeau de navigation} pour passer d'une page à l'autre ;
+    \item trois \textbf{filtres synchronisés} entre les pages : année fiscale, canal et groupe
+    géographique ;
+    \item une ligne d'\textbf{indicateurs clés}, puis les visuels de détail.
+\end{itemize}
+
+\begin{notebox}
+\textbf{Lecture des captures :} les tableaux de bord s'ouvrent sur \textbf{FY2020}. Les chiffres
+affichés portent donc sur cette année, alors que les Parties IV à VIII portent sur toute la période.
+Pour voir une évolution sur plusieurs années, il faut retirer le filtre \emph{Fiscal Year}.
+\end{notebox}
+
+\subsection{Page 1 – Executive Dashboard}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{dashboard-1-executive.png}
+    \caption{Executive Dashboard (FY2020)}
+\end{figure}
+
+\textbf{Public :} direction générale. \textbf{Question :} comment va l'entreprise ?
+
+La page présente le CA, la marge, le taux de marge, la croissance et le nombre de commandes, puis
+l'évolution mensuelle et la part des canaux.
+
+\textbf{À retenir :} en FY2020, le CA atteint 51,9~M\$ (+52,3\,\%) avec 11,2\,\% de marge. Internet
+affiche 41,5\,\% de marge, les revendeurs $-1,9$\,\%.
+
+\subsection{Page 2 – Product \& Profitability Analysis}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{dashboard-2-produits.png}
+    \caption{Product \& Profitability Analysis (FY2020)}
+\end{figure}
+
+\textbf{Public :} responsables des produits. \textbf{Question :} quels produits garder, pousser ou
+corriger ?
+
+La page réunit la carte des catégories, le top 10, les coûts et marges, les produits non
+rentables, la courbe de Pareto et le nuage prix/coût.
+
+\textbf{À retenir :} les Mountain-200 dominent le classement. Les vélos Touring-1000 et
+Touring-3000 arrivent en tête des produits à perte. Sur les 266 produits vendus
+depuis 2017, 183 l'ont été en FY2020.
+
+\subsection{Page 3 – Geographic Analysis}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{dashboard-3-geographie.png}
+    \caption{Geographic Analysis (FY2020). La carte Azure Maps, à gauche, ne s'affiche que si
+    l'utilisateur est connecté à un compte Power BI}
+\end{figure}
+
+\textbf{Public :} responsables territoriaux. \textbf{Question :} où vend-on, et où gagne-t-on ?
+
+La page réunit la carte interactive, le CA et le taux de marge par pays, le détail des territoires
+et l'évolution par groupe.
+
+\textbf{À retenir :} les États-Unis sont premiers en CA, l'Australie est première en rentabilité
+(27,1\,\% en FY2020).
+
+\subsection{Page 4 – Customer \& Reseller Analysis}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{dashboard-4-clients.png}
+    \caption{Customer \& Reseller Analysis (FY2020)}
+\end{figure}
+
+\textbf{Public :} direction commerciale. \textbf{Question :} quels clients et revendeurs développer ?
+
+La page réunit la segmentation, les nouveaux clients et les récurrents, les meilleurs clients et
+revendeurs, la comparaison des canaux et le comportement par type de revendeur.
+
+\textbf{À retenir :} en FY2020, 20\,\% des clients font 64,9\,\% du CA Internet, et les trois types de
+revendeurs sont déficitaires.
+
+\subsection{Page 5 – Logistics Analysis}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{dashboard-5-logistique.png}
+    \caption{Logistics Analysis (FY2020)}
+\end{figure}
+
+\textbf{Public :} responsables logistiques. \textbf{Question :} les commandes partent-elles à temps ?
+
+La page réunit le délai moyen, la distribution, le respect des échéances, les dates manquantes et
+la comparaison par territoire et par canal.
+
+\textbf{À retenir :} 7 jours de délai, aucun retard, et 1,28~M\$ de commandes en attente
+d'expédition, soit 2,18\,\%
+des commandes de FY2020. Ces résultats sont à lire avec la réserve exprimée en Q87 à Q90.
+
+% ══════════════════════════════════════════════════════════════════════════════
+\newpage
+\section*{Conclusion}
+\addcontentsline{toc}{section}{Conclusion}
+
+Le projet couvre toute la chaîne décisionnelle : préparation des données, modèle en étoile,
+indicateurs DAX, analyses et cinq tableaux de bord. Les totaux de Power BI concordent avec le
+fichier source.
+
+\subsection*{Ce que disent les données}
+
+\begin{enumerate}[leftmargin=*]
+    \item \textbf{L'entreprise croît vite :} le CA passe de 23,9~M\$ en FY2018 à 51,9~M\$ en FY2020.
+    \item \textbf{La rentabilité vient d'Internet :} 27\,\% du CA, mais 96\,\% de la marge brute.
+    \item \textbf{Le canal Reseller ne rapporte presque rien :} 80,5~M\$ de ventes pour 0,6\,\% de
+    marge, à cause de 21\,829 lignes vendues sous le coût.
+    \item \textbf{La valeur est concentrée :} 20\,\% des produits font 75\,\% du CA, et 20\,\% des clients
+    font 66\,\% du CA Internet.
+\end{enumerate}
+
+\subsection*{Recommandations}
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabularx}{\textwidth}{c >{\raggedright}p{4.6cm} X}
+\toprule
+\textbf{Priorité} & \textbf{Action} & \textbf{Pourquoi} \\
+\midrule
+1 & Fixer un prix plancher pour les revendeurs & Les ventes à perte coûtent 3,32~M\$ de marge (Q50). \\
+2 & Investir dans le canal Internet & Environ 41\,\% de marge dans tous les pays (Q70). \\
+3 & Fidéliser les clients à forte valeur & 3\,674 clients font 53\,\% du CA Internet (Q75). \\
+4 & Corriger les 33 produits déficitaires & $-647\,803$~\$ de marge, surtout les vélos Touring (Q56). \\
+5 & Vendre plus d'accessoires & Près de 50\,\% de marge pour 1,2\,\% du CA (Q52). \\
+6 & Fiabiliser les données & Remises et dates d'expédition réelles (Q91). \\
+\bottomrule
+\end{tabularx}
+\caption{Actions recommandées par ordre de priorité}
+\end{table}
+
+\subsection*{Limites du travail}
+
+\begin{itemize}[leftmargin=*]
+    \item \textbf{FY2020 est incomplète} (arrêt au 15 juin 2020) : sa croissance est légèrement
+    sous-estimée.
+    \item \textbf{Deux années complètes} ne suffisent pas pour confirmer une saisonnalité.
+    \item \textbf{Les délais d'expédition sont constants} et ne permettent pas d'évaluer la
+    logistique.
+    \item \textbf{La marge est une marge brute} : les frais de transport, de marketing et de personnel
+    ne sont pas dans les données.
+\end{itemize}
 
 \end{document}

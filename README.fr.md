@@ -79,7 +79,6 @@ Les tableaux de bord s'ouvrent filtrés sur FY2020. Mettre **Fiscal Year** sur *
     ├── en/, fr/           Catalogue de données et mesures DAX
     ├── project/           Cahier des charges et plan de réalisation
     ├── report/            Rapport écrit
-    ├── presentation/      Script de présentation et explications
     └── images/            Captures d'écran
 ```
 

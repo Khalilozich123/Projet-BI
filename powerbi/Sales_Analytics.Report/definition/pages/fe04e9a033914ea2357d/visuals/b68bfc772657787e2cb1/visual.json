@@ -43,7 +43,8 @@
               "queryRef": "_Mesures.CA",
               "nativeQueryRef": "CA"
             }
-          ]
+          ],
+          "showAll": true
         }
       }
     },

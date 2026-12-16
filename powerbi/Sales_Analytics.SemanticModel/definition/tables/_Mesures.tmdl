@@ -65,7 +65,7 @@ table _Mesures
 		formatString: 0
 		lineageTag: 785499f2-3f1d-440c-9f80-1c0e7a2a7a14
 
-	measure 'Nb Produits Vendus' = DISTINCTCOUNT(Dim_Product[SKU])
+	measure 'Nb Produits Vendus' = CALCULATE(DISTINCTCOUNT(Dim_Product[SKU]), Fact_Sales)
 		formatString: 0
 		lineageTag: fcf1617c-0de4-4514-b2cd-a3c145f953b4
 
